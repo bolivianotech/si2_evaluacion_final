@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Examen Final — Sistemas de Informacion II · UPDS 2026</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: { extend: {
+    colors: { ios: { blue:'#007AFF', green:'#34C759', red:'#FF3B30', orange:'#FF9500',
+                     purple:'#AF52DE', teal:'#5AC8FA', bg:'#F2F2F7', sep:'#E5E5EA', second:'#6C6C70' } },
+    fontFamily: { sans:['-apple-system','BlinkMacSystemFont','Segoe UI','system-ui','sans-serif'] }
+  }}
+}
+</script>
+<style>
+*{-webkit-tap-highlight-color:transparent}
+body{-webkit-font-smoothing:antialiased;background:#F2F2F7}
+.card{background:#fff;border-radius:18px;box-shadow:0 2px 8px rgba(0,0,0,.07),0 0 1px rgba(0,0,0,.06)}
+.opt{border:2px solid #E5E5EA;border-radius:13px;transition:all .16s ease;cursor:pointer;user-select:none}
+.opt:hover{border-color:#C6C6C8;background:#FAFAFA}
+.opt.sel{border-color:#007AFF;background:#EBF5FF}
+.opt.ok{border-color:#34C759!important;background:#E8F8EE!important}
+.opt.fail{border-color:#FF3B30!important;background:#FFF0EE!important}
+.opt.missed{border-color:#FF9500!important;background:#FFF5E6!important}
+.opt:active{transform:scale(.98)}
+.tf{border:2px solid #E5E5EA;border-radius:13px;cursor:pointer;transition:all .16s ease;user-select:none;padding:12px;text-align:center;font-weight:600}
+.tf.sel-true{border-color:#34C759;background:#E8F8EE;color:#1A7A34}
+.tf.sel-false{border-color:#FF3B30;background:#FFF0EE;color:#C0392B}
+.tf.ok{border-color:#34C759;background:#E8F8EE}
+.tf.fail{border-color:#FF3B30;background:#FFF0EE}
+.tf:active{transform:scale(.98)}
+.chip{cursor:pointer;user-select:none;border:2px solid #007AFF;color:#007AFF;background:#EBF5FF;border-radius:10px;padding:5px 14px;font-weight:600;font-size:.875rem;transition:all .15s ease;display:inline-block}
+.chip:hover{background:#D6EBFF}
+.chip.active{background:#007AFF;color:#fff;transform:scale(1.05);box-shadow:0 4px 12px rgba(0,122,255,.3)}
+.chip.used{opacity:.3;pointer-events:none}
+.blank{display:inline-flex;align-items:center;justify-content:center;min-width:148px;height:36px;border:2px dashed #C6C6C8;border-radius:10px;background:#F9F9FB;color:#6C6C70;font-size:.875rem;font-weight:600;cursor:pointer;vertical-align:middle;margin:0 3px;transition:all .15s ease}
+.blank:hover{border-color:#007AFF;background:#EBF5FF;color:#007AFF}
+.blank.ready{border-color:#007AFF;background:#EBF5FF;color:#0055CC;border-style:solid}
+.blank.ok{border-color:#34C759;background:#E8F8EE;color:#1A7A34;border-style:solid}
+.blank.fail{border-color:#FF3B30;background:#FFF0EE;color:#C0392B;border-style:solid}
+.stab{border-radius:10px;padding:7px 14px;font-size:.78rem;font-weight:600;cursor:pointer;transition:all .15s ease;border:2px solid transparent;white-space:nowrap}
+.stab.active{color:#fff}
+.progress-track{background:#E5E5EA;border-radius:99px;height:6px}
+.progress-fill{background:#007AFF;border-radius:99px;height:6px;transition:width .5s cubic-bezier(.34,1.56,.64,1)}
+.section-in{animation:sIn .3s ease}
+@keyframes sIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.score-ring{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.cb-box{width:20px;height:20px;border:2px solid #C6C6C8;border-radius:5px;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s ease}
+.cb-box.checked{background:#007AFF;border-color:#007AFF}
+.cb-box.ok-check{background:#34C759;border-color:#34C759}
+.cb-box.fail-check{background:#FF3B30;border-color:#FF3B30}
+.cb-box.missed-check{background:#FF9500;border-color:#FF9500}
+input[type=text],input[type=email],input[type=number],input[type=datetime-local]{outline:none;transition:border-color .15s ease}
+input[type=text]:focus,input[type=email]:focus,input[type=number]:focus,input[type=datetime-local]:focus{border-color:#007AFF}
+.insights-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.insight-card{border-radius:10px;padding:12px;font-size:.85rem;line-height:1.5;border-left:4px solid;background:#f9f9fb}
+.insight-card.high{border-left-color:#FF3B30;background:#FFF0EE}
+.insight-card.high .ic-title{color:#C0392B;font-weight:700}
+.insight-card.high .ic-text{color:#6D2826;font-size:.8rem}
+.insight-card.medium{border-left-color:#FF9500;background:#FFF5E6}
+.insight-card.medium .ic-title{color:#C67000;font-weight:700}
+.insight-card.medium .ic-text{color:#6B3F00;font-size:.8rem}
+.insight-card.low{border-left-color:#34C759;background:#E8F8EE}
+.insight-card.low .ic-title{color:#1A7A34;font-weight:700}
+.insight-card.low .ic-text{color:#0D5722;font-size:.8rem}
+@media print{
+  body{background:#fff!important}
+  #app-shell,#intake-screen,#results-overlay,header,.sticky,.fixed,#bottom-nav{display:none!important}
+  #print-report{display:block!important}
+  .pr-section{page-break-before:auto}
+  .pr-q{page-break-inside:avoid;border:1px solid #e5e5ea;border-radius:10px;padding:12px;margin-bottom:10px}
+  .pr-opt{padding:5px 10px;border-radius:6px;margin-bottom:4px;font-size:.85rem}
+  .pr-ok{background:#E8F8EE;color:#1A7A34}
+  .pr-fail{background:#FFF0EE;color:#C0392B}
+  .pr-missed{background:#FFF5E6;color:#c07000}
+  .pr-neutral{color:#555}
+  .pr-just{background:#F5F5F5;border-radius:8px;padding:8px;font-size:.82rem;color:#444;margin-top:8px}
+}
+#print-report{display:none}
+</style>
+</head>
+<body class="min-h-screen">
+
+<div id="intake-screen" class="min-h-screen flex items-start justify-center py-10 px-4">
+  <div style="max-width:540px;width:100%">
+    <div class="text-center mb-6">
+      <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-ios-blue mb-3 shadow-lg shadow-blue-200">
+        <span class="text-3xl">🌀</span>
+      </div>
+      <h1 class="text-2xl font-bold text-gray-900">Examen Final</h1>
+      <p class="text-ios-second text-sm mt-1">Sistemas de Informacion II · UPDS 2026</p>
+    </div>
+
+    <div class="card p-5 mb-4">
+      <div class="grid grid-cols-3 gap-3 text-center">
+        <div class="bg-blue-50 rounded-xl p-3">
+          <p class="text-xl font-bold text-ios-blue">30</p>
+          <p class="text-xs text-ios-second mt-0.5">preguntas</p>
+        </div>
+        <div class="bg-orange-50 rounded-xl p-3">
+          <p class="text-xl font-bold text-orange-500">60</p>
+          <p class="text-xs text-ios-second mt-0.5">minutos</p>
+        </div>
+        <div class="bg-green-50 rounded-xl p-3">
+          <p class="text-xl font-bold text-ios-green">6</p>
+          <p class="text-xs text-ios-second mt-0.5">secciones</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card p-5 mb-4">
+      <h2 class="font-bold text-gray-800 mb-4">Datos del estudiante</h2>
+      <div class="space-y-3">
+        <div>
+          <label class="text-xs font-semibold text-ios-second uppercase tracking-wide block mb-1">Nombre completo *</label>
+          <input id="inp-nombre" type="text" placeholder="Ej. Ana Sofia Torres Vidal"
+            class="w-full border-2 border-ios-sep rounded-xl px-4 py-3 text-sm text-gray-800"
+            oninput="checkIntake()" onchange="checkIntake()"/>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-ios-second uppercase tracking-wide block mb-1">Codigo de estudiante *</label>
+          <input id="inp-codigo" type="text" placeholder="Ej. 2023-SIS-0042"
+            class="w-full border-2 border-ios-sep rounded-xl px-4 py-3 text-sm text-gray-800"
+            oninput="checkIntake()" onchange="checkIntake()"/>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-ios-second uppercase tracking-wide block mb-1">Correo institucional *</label>
+          <input id="inp-email" type="email" placeholder="codigo@upds.edu.bo"
+            class="w-full border-2 border-ios-sep rounded-xl px-4 py-3 text-sm text-gray-800"
+            oninput="checkIntake()" onchange="checkIntake()"/>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-ios-second uppercase tracking-wide block mb-1">Fecha y hora de inicio</label>
+          <input id="inp-fecha" type="datetime-local"
+            class="w-full border-2 border-ios-sep rounded-xl px-4 py-3 text-sm text-gray-800 bg-white cursor-text"
+            oninput="checkIntake()" onchange="checkIntake()"/>
+        </div>
+      </div>
+    </div>
+
+    <div class="card p-5 mb-5">
+      <h2 class="font-bold text-gray-800 mb-3">Declaracion de Integridad Academica</h2>
+      <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-4 text-xs text-blue-800 leading-relaxed">
+        <p class="font-bold mb-1">Examen Final — Sistemas de Informacion II</p>
+        <p>Este es el <strong>Examen Final</strong> de la materia Sistemas de Informacion II, dirigido a Desarrolladores Senior capaces de construir Sistemas de Apoyo a la Toma de Decisiones (DSS). Cubre el framework Scrum segun la Guia Oficial de Scrum 2020 (Schwaber y Sutherland): Teoria y Pilares Empiricos, Valores y Equipo Scrum, Eventos de Scrum, Artefactos y Compromisos, Terminologia Clave; el Analisis de Procesos de Negocio (identificacion de procesos criticos, tecnicas de levantamiento de requisitos, modelado AS-IS); y la implementacion del dashboard gerencial con KPIs del Sprint 3 (Chart.js, endpoints, filtros dinamicos y pruebas de integracion). <strong>Tu honestidad academica</strong> es fundamental para la validez de esta evaluacion.</p>
+      </div>
+      <label class="flex items-start gap-3 cursor-pointer group">
+        <input id="inp-consent" type="checkbox" onchange="toggleConsent(this.checked)" onclick="checkIntake()"
+          class="mt-0.5 w-5 h-5 flex-shrink-0 cursor-pointer"
+          style="accent-color:#007AFF"/>
+        <p class="text-sm text-gray-700 leading-relaxed">
+          Declaro bajo mi honor que las respuestas que proporcione en esta evaluacion son <strong>completamente propias</strong>, basadas exclusivamente en mis conocimientos. Entiendo que el fraude academico tiene consecuencias disciplinarias segun el reglamento de la UPDS.
+        </p>
+      </label>
+    </div>
+
+    <button id="btn-start" onclick="startExam()" disabled
+      class="w-full py-4 rounded-2xl font-bold text-base bg-gray-200 text-gray-400 transition-all cursor-not-allowed">
+      Completar todos los campos para continuar
+    </button>
+
+    <p class="text-center text-xs text-ios-second mt-4 pb-6">
+      M.Sc. Jimmy Nataniel Requena Llorentty · Sistemas de Informacion II · UPDS 2026
+    </p>
+  </div>
+</div>
+
+<div id="app-shell" style="display:none">
+  <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-ios-sep">
+    <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex-1 min-w-0">
+        <p class="text-xs text-ios-second font-medium" id="hd-student">—</p>
+        <h1 class="text-sm font-bold text-gray-900 truncate">Examen Final — Sistemas de Informacion II</h1>
+      </div>
+      <div class="text-right shrink-0">
+        <p class="text-xs text-ios-second">Tiempo</p>
+        <p id="timer" class="text-lg font-bold text-gray-800 tabular-nums">60:00</p>
+      </div>
+    </div>
+    <div class="max-w-2xl mx-auto px-4 pb-3">
+      <div class="flex justify-between text-xs text-ios-second mb-1">
+        <span id="prog-label">Seccion 1 de 6</span>
+        <span id="prog-pct">0 / 30</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progress-bar" style="width:0%"></div></div>
+    </div>
+  </header>
+
+  <div class="sticky top-[92px] z-40 bg-ios-bg/95 backdrop-blur-sm py-2 border-b border-ios-sep">
+    <div class="max-w-2xl mx-auto px-3 flex gap-2 overflow-x-auto pb-0.5" style="scrollbar-width:none">
+      <button class="stab" id="tab-0" onclick="goSection(0)">— 1</button>
+      <button class="stab" id="tab-1" onclick="goSection(1)">— 2</button>
+      <button class="stab" id="tab-2" onclick="goSection(2)">— 3</button>
+      <button class="stab" id="tab-3" onclick="goSection(3)">— 4</button>
+      <button class="stab" id="tab-4" onclick="goSection(4)">— 5</button>
+      <button class="stab" id="tab-5" onclick="goSection(5)">— 6</button>
+    </div>
+  </div>
+
+  <main class="max-w-2xl mx-auto px-4 py-5 pb-32" id="main-content"></main>
+
+  <div id="bottom-nav" class="fixed bottom-0 inset-x-0 bg-white/90 backdrop-blur-md border-t border-ios-sep z-50">
+    <div class="max-w-2xl mx-auto px-4 py-3 flex gap-3">
+      <button id="btn-prev" onclick="prevSection()" class="flex-1 py-3 rounded-2xl font-semibold text-sm border-2 border-ios-sep text-ios-second hover:bg-gray-50 transition-all">← Anterior</button>
+      <button id="btn-next" onclick="nextSection()" class="flex-1 py-3 rounded-2xl font-semibold text-sm bg-ios-blue text-white hover:bg-blue-600 transition-all active:scale-95 shadow-md shadow-blue-200">Siguiente →</button>
+      <button id="btn-submit" onclick="confirmSubmit()" style="display:none" class="flex-1 py-3 rounded-2xl font-semibold text-sm bg-ios-green text-white hover:bg-green-600 transition-all active:scale-95 shadow-md shadow-green-200">Entregar Examen</button>
+    </div>
+  </div>
+</div>
+
+<div id="results-overlay" style="display:none" class="fixed inset-0 z-[100] bg-ios-bg overflow-y-auto">
+  <div class="max-w-2xl mx-auto px-4 py-8">
+
+    <div class="card p-7 text-center mb-4">
+      <p class="text-xs font-semibold tracking-widest text-ios-second uppercase mb-3">Resultado Final</p>
+      <div class="score-ring w-36 h-36 rounded-full mx-auto mb-4 flex flex-col items-center justify-center border-8" id="score-ring">
+        <span class="text-4xl font-bold" id="score-num">--</span>
+        <span class="text-sm text-ios-second">/30</span>
+      </div>
+      <p class="text-2xl font-bold mb-1" id="score-label">--</p>
+      <p class="text-ios-second text-sm mb-3" id="score-sub">--</p>
+      <div class="bg-gray-50 rounded-xl p-3 grid grid-cols-3 gap-2 text-sm">
+        <div><p class="text-xs text-ios-second">Estudiante</p><p class="font-semibold text-gray-800 truncate" id="res-nombre">--</p></div>
+        <div><p class="text-xs text-ios-second">Codigo</p><p class="font-semibold text-gray-800" id="res-codigo">--</p></div>
+        <div><p class="text-xs text-ios-second">Calificacion</p><p class="font-semibold" id="res-grade">--</p></div>
+      </div>
+    </div>
+
+    <div class="card p-5 mb-4">
+      <h2 class="font-bold text-gray-800 mb-3">Resultado por seccion</h2>
+      <div id="breakdown" class="space-y-3"></div>
+    </div>
+
+    <div class="card p-5 mb-4">
+      <h2 class="font-bold text-gray-800 mb-3">Analisis de Resultados por Tema</h2>
+      <p class="text-xs text-ios-second mb-4">Basado en tus respuestas, estas son las areas con mayor y menor dominio en esta evaluacion:</p>
+      <div id="insights-container" class="insights-grid"></div>
+      <div class="mt-4 p-3 bg-blue-50 rounded-lg text-xs text-blue-700">
+        <p class="font-semibold mb-1">Retroalimentacion completa disponible:</p>
+        <p>Descarga el PDF para ver cada pregunta con tu respuesta, la respuesta correcta y la justificacion detallada de todas las opciones.</p>
+      </div>
+    </div>
+
+    <button onclick="downloadPDF()" class="w-full py-4 rounded-2xl bg-ios-blue text-white font-bold text-sm mb-4 hover:bg-blue-600 transition-all active:scale-95 shadow-md shadow-blue-200">
+      Descargar Retroalimentacion Completa (PDF)
+    </button>
+
+    <div class="card p-5 border-2 border-green-300 bg-green-50 mb-4">
+      <div class="flex gap-3 items-start">
+        <span class="text-2xl flex-shrink-0">&#10003;</span>
+        <div>
+          <p class="font-bold text-green-800 text-sm mb-2">Evaluacion entregada correctamente</p>
+          <p class="text-xs text-green-700 leading-relaxed">
+            Tu Examen Final de Sistemas de Informacion II ha sido completado. Descarga la retroalimentacion completa para revisar cada pregunta, tu respuesta y la justificacion de la respuesta correcta y por que las otras opciones son incorrectas.
+          </p>
+          <p class="text-xs text-green-600 font-semibold mt-2">
+            Guarda el PDF como material de estudio y retroalimentacion del Examen Final.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <p class="text-center text-xs text-ios-second pb-4">
+      M.Sc. Jimmy Nataniel Requena Llorentty · Sistemas de Informacion II · UPDS 2026
+    </p>
+  </div>
+</div>
+
+<script>
+const SECTIONS = [
+
+{ id:0, title:'Teoria de Scrum, Empirismo y Analisis de Procesos de Negocio', icon:'🧭', color:'blue', type:'multiple',
+  desc:'Control de procesos empirico vs. definido \u00b7 Identificacion de procesos criticos para DSS \u00b7 Tres pilares \u00b7 Lean Thinking \u00b7 Manifiesto Agil',
+  questions:[
+    { text:'La Cooperativa ANDES esta desarrollando un "Sistema de Gestion de Creditos y Ahorros". El gerente de TI insiste en fijar de antemano, antes de escribir una sola linea de codigo, el alcance completo, el cronograma detallado por fase y el presupuesto exacto para los proximos 10 meses, argumentando que "asi se evitan sorpresas". Segun la Guia de Scrum y el enfoque de control de procesos empirico, ¿por que esta forma de planificar entra en conflicto directo con la naturaleza del trabajo que Scrum busca abordar?',
+      opts:[
+        'Porque el desarrollo de un sistema de creditos es un problema con alta incertidumbre y complejidad emergente: los requerimientos, el comportamiento del mercado financiero y el aprendizaje del equipo emergen con el tiempo, por lo que un plan fijado por adelantado se basa en supuestos no verificados en lugar de en observacion real; el control de procesos empirico exige aprender a medida que se avanza, esperar y aceptar el cambio, e inspeccionar/adaptar en ciclos cortos, en vez de comprometerse con planes predictivos y hechos no concretos',
+        'Porque Scrum prohibe explicitamente cualquier tipo de presupuesto o cronograma en cualquier momento del proyecto, incluso una vez que el equipo ya tiene varios Sprints de datos reales sobre su velocidad y capacidad',
+        'Porque el problema no es la anticipacion en si, sino que 10 meses excede el limite maximo de un Sprint (un mes o menos); si el gerente hubiera pedido planificar solo 4 semanas de antemano con el mismo nivel de detalle exacto, la practica seria perfectamente compatible con el empirismo'
+      ],
+      correct:0,
+      just:'El material define el empirismo como la toma de decisiones basada en informacion concreta obtenida de la observacion, y contrasta esto explicitamente con "usar planificacion previa, procesos definidos, planes predictivos, hechos no concretos" como lo opuesto al empirismo. El Control de Procesos Empiricos tiene como caracteristicas "aprender a medida que avanzamos", "esperar y aceptar el cambio" e "inspeccionar y adaptar usando ciclos cortos de desarrollo" -- lo contrario de fijar alcance, cronograma y presupuesto exactos antes de tener ningun dato real. Ademas, un sistema financiero con reglas de negocio cambiantes y necesidades de mercado inciertas es exactamente el tipo de trabajo de alta incertidumbre para el que Scrum fue diseñado, en contraste con un trabajo predecible y repetitivo donde si seria razonable planificar con detalle exacto por adelantado. La opcion B es falsa: Scrum no prohibe la planificacion en si (de hecho el Sprint Planning y el Product Backlog SI implican planificacion), lo que rechaza es la ilusion de planificacion predictiva total e inamovible en entornos complejos. La opcion C es falsa: el problema de fondo no es la duracion del horizonte de planificacion sino la naturaleza predictiva y no verificada del plan; incluso planificar 4 semanas con el mismo nivel de certeza absoluta seguiria siendo incompatible con el empirismo si no se basa en observacion real.'
+    },
+    { text:'Un Scrum Master nuevo en la Cooperativa ANDES le explica a un stakeholder: "Nuestro trabajo se basa en los tres pilares del control de procesos empirico: Transparencia, Inspeccion y Adaptacion". El stakeholder responde: "Entonces para mi lo mas importante es que ustedes inspeccionen todo constantemente, eso es lo unico que realmente genera valor". Segun como el material describe la relacion entre estos tres pilares, ¿que error contiene la afirmacion del stakeholder?',
+      opts:[
+        'Ningun error: el material afirma que la Inspeccion es el pilar dominante y que Transparencia y Adaptacion son pilares secundarios y opcionales que solo se aplican si el equipo tiene tiempo disponible despues de inspeccionar',
+        'El error es que ignora la interdependencia entre los tres pilares: la Transparencia permite la Inspeccion ("la inspeccion sin transparencia es confusa e ineficiente") y la Inspeccion permite la Adaptacion ("la inspeccion sin adaptacion se considera inutil"); es decir, inspeccionar sin que existan artefactos transparentes es inutil, e inspeccionar sin despues adaptarse cuando se detectan desviaciones tambien es inutil -- los tres pilares funcionan como una cadena, no como elementos independientes donde uno solo "genera valor"',
+        'El error es que confunde Inspeccion con Adaptacion: en realidad ambos terminos son sinonimos exactos en la Guia de Scrum y se usan indistintamente, por lo que decir que la inspeccion "es lo unico que genera valor" es tecnicamente correcto porque automaticamente incluye la adaptacion'
+      ],
+      correct:1,
+      just:'El material describe explicitamente esta cadena de dependencias: "La transparencia permite la inspeccion: La inspeccion sin transparencia es confusa e ineficiente" y "La inspeccion permite la adaptacion... La inspeccion sin adaptacion se considera inutil". Esto significa que los tres pilares son interdependientes: sin artefactos transparentes (Product Backlog, Sprint Backlog, Incremento con sus respectivos compromisos) no hay nada confiable que inspeccionar; y si tras inspeccionar se detecta una desviacion pero el equipo no ajusta el proceso o el producto, la inspeccion no tuvo ningun proposito practico. Decir que "solo inspeccionar genera valor" ignora que ese pilar depende del anterior y es inutil sin el siguiente. La opcion A invierte la logica real del material, que no establece ninguna jerarquia de importancia entre los tres pilares, solo una relacion de dependencia secuencial. La opcion C es falsa: Inspeccion y Adaptacion son pilares claramente distintos y definidos por separado en el material, con proposito y consecuencias de omision diferentes (confusion e ineficiencia versus inutilidad).'
+    },
+    { text:'El equipo de la Cooperativa ANDES esta evaluando que framework agil aplicar. Alguien propone usar exclusivamente Lean Thinking en lugar de Scrum, argumentando que "ambos buscan lo mismo, entregar valor rapido, asi que da igual cual se use". Segun los 5 principios del Pensamiento Lean y su relacion con Scrum descritos en el material, ¿cual de las siguientes afirmaciones es la mas precisa?',
+      opts:[
+        'Lean Thinking y Scrum son mutuamente excluyentes por definicion: la Guia de Scrum prohibe explicitamente que un Scrum Team aplique tecnicas de otras metodologias dentro del marco de trabajo, ya que Scrum debe usarse "puro" sin combinarlo con ningun otro enfoque',
+        'Lean Thinking (con sus 5 principios: Definir Valor, Mapear el Flujo de Valor, Crear Flujo, Establecer Pull y Perseguir la Perfeccion) es una metodologia de negocios mas amplia con raices en manufactura, mientras que Scrum es un marco de trabajo especifico; el propio material aclara que en el marco de Scrum "pueden emplearse varios procesos, tecnicas y metodos" porque Scrum es intencionalmente incompleto, por lo que Lean Thinking puede coexistir como una tecnica complementaria dentro de un Scrum Team, no como un sustituto excluyente',
+        'No existe ninguna diferencia real entre ambos: el material define a Lean Thinking como "el nombre alternativo con el que Ken Schwaber y Jeff Sutherland titularon la Guia de Scrum antes de 2020", por lo que son literalmente el mismo documento'
+      ],
+      correct:1,
+      just:'El material presenta a Lean Thinking como una "metodologia de negocios basada en la historia de las tecnicas de fabricacion japonesas" (raices en el Sistema de Produccion Toyota) con 5 principios propios (Definir Valor, Mapear el Flujo de Valor, Crear Flujo, Establecer Pull, Perseguir la Perfeccion), mientras que Scrum se define como "un marco de trabajo liviano" especifico con sus propios roles, eventos y artefactos. Criticamente, el material aclara que "el marco de trabajo Scrum es incompleto de manera intencional, solo define las partes necesarias para implementar la teoria de Scrum" y que "en este marco de trabajo pueden emplearse varios procesos, tecnicas y metodos" -- es decir, Scrum esta diseñado para envolver o complementarse con practicas como Lean Thinking, Kanban o Planning Poker, no para competir con ellas de forma excluyente. La opcion A contradice directamente esta cita textual del material. La opcion C es una invencion sin ninguna base: Lean Thinking y la Guia de Scrum son documentos y origenes completamente distintos (Toyota vs. Schwaber/Sutherland).'
+    },
+    { text:'Durante una capacitacion sobre el Manifiesto Agil, un desarrollador de la Cooperativa ANDES afirma: "Como el Manifiesto dice que valoramos mas el software funcionando que la documentacion detallada, entonces en nuestro proyecto no deberiamos escribir ningun tipo de documentacion nunca". Segun como el material presenta los cuatro pilares del Manifiesto Agil, ¿que error de interpretacion comete este desarrollador?',
+      opts:[
+        'Ningun error: el material confirma que la documentacion esta terminantemente prohibida en cualquier proyecto que se autodenomine "agil", sin excepcion alguna',
+        'El error es que interpreta un valor RELATIVO ("por encima de") como una ELIMINACION ABSOLUTA; el material presenta los 4 pilares del Manifiesto (individuos e interacciones por encima de procesos y herramientas; software funcionando por encima de documentacion detallada; colaboracion con el cliente por encima de negociacion contractual; respuesta al cambio por encima de seguir un plan) como una cuestion de PRIORIDAD y balance entre dos elementos validos, no como la eliminacion total del segundo elemento de cada par',
+        'El error es que confundio el Manifiesto Agil con la Declaracion de Interdependencia, ya que es esta ultima la que menciona la documentacion, y el Manifiesto Agil no hace ninguna referencia a la documentacion en ninguno de sus pilares o principios'
+      ],
+      correct:1,
+      just:'El material presenta explicitamente los "Aspectos o Pilares del Manifiesto" con la estructura "X, por encima de Y" (individuos e interaccion por encima de procesos y herramientas; software funcionando por encima de documentacion detallada; colaboracion con el cliente por encima de negociacion contractual; respuesta al cambio por encima del seguimiento de un plan). La frase "por encima de" expresa una prioridad relativa entre dos valores, ambos reconocidos como utiles, no la eliminacion del segundo. Interpretar "documentacion detallada" como "cero documentacion" es un error clasico de sobre-simplificacion del Manifiesto que el material no respalda en ningun punto. La opcion A es falsa y contradice la naturaleza declarada del Manifiesto como una cuestion de valores relativos. La opcion C es falsa: el pilar sobre documentacion pertenece explicitamente al Manifiesto Agil (aspectos/pilares), no a la Declaracion de Interdependencia, que enumera sus propios 6 valores distintos (retorno de inversion, participacion del cliente, incertidumbre, creatividad, rendicion de cuentas, eficacia y fiabilidad).'
+    },
+    { text:'El equipo Senior de Desarrolladores de la Cooperativa ANDES esta evaluando decenas de procesos de negocio candidatos para ser abordados con un Sistema de Apoyo a Decisiones (DSS). Usando la matriz de identificacion de procesos decisionales criticos (eje vertical: Impacto en el Negocio, de Bajo a Alto; eje horizontal: Complejidad de los Datos, de Baja a Alta), el equipo evalua el "algoritmo de reposicion automatica de inventario" -- un proceso con alto impacto financiero (evita quiebres de stock y mermas) que requiere cruzar datos historicos de ventas, estacionalidad y tiempos de entrega de proveedores. ¿En que cuadrante de la matriz cae este proceso y que decision de ingenieria corresponde?',
+      opts:[
+        'Cae en el cuadrante de Alto Impacto y Alta Complejidad de Datos, identificado explicitamente como el "Candidato Ideal para Sistema de Apoyo a Decisiones" -- el mismo ejemplo textual del material ("Ej: Algoritmo de reposicion de inventario") -- por lo que como Ingenieros de Sistemas corresponde enfocarse en modelarlo formalmente con UML y construir el sistema de soporte',
+        'Cae en el cuadrante de Bajo Impacto y Baja Complejidad de Datos, que segun el material corresponde a "Mantener manual (No justificar inversion en software)", por lo que la decision correcta seria descartar cualquier automatizacion de este proceso',
+        'Cae en el cuadrante de Alto Impacto y Baja Complejidad de Datos, que el material clasifica como "Estandarizar proceso manual", una categoria reservada para procesos que solo requieren documentacion y disciplina operativa, sin necesidad de ningun sistema de software'
+      ],
+      correct:0,
+      just:'El material presenta la matriz "Identificando Procesos Decisionales Criticos" con dos ejes: "Impacto en el Negocio (Bajo a Alto)" en el vertical y "Complejidad de los Datos (Baja a Alta)" en el horizontal, y marca explicitamente el cuadrante de Alto Impacto + Alta Complejidad como "Candidato Ideal para Sistema de Apoyo a Decisiones", citando textualmente el ejemplo "Ej: Algoritmo de reposicion de inventario" -- exactamente el escenario planteado. El material remata con la conclusion "Como Ingenieros de Sistemas, debemos enfocarnos en el cuadrante superior derecho para aplicar la norma UML", reforzando que este es el proceso que amerita modelado formal y desarrollo de software. La opcion B describe el cuadrante opuesto (bajo impacto + baja complejidad = "Mantener manual, No justificar inversion en software"), que no corresponde al proceso de alto impacto descrito. La opcion C confunde el cuadrante de Alto Impacto + Baja Complejidad ("Estandarizar proceso manual"), que el material reserva para procesos importantes pero con datos simples -- no es el caso del algoritmo de reposicion, que requiere cruzar multiples fuentes de datos historicos.'
+    }
+  ]
+},
+
+{ id:1, title:'Equipo Scrum, Roles y Valores', icon:'👥', color:'purple', type:'multiselect',
+  desc:'Developers, Product Owner y Scrum Master \u00b7 Auto-gestion \u00b7 Valores de Scrum \u00b7 Stakeholders -- selecciona las que correspondan',
+  questions:[
+    { text:'El Scrum Team de la Cooperativa ANDES tiene 14 personas trabajando en el mismo Sistema de Gestion de Creditos. El Scrum Master propone dividir al equipo en dos Scrum Teams mas pequeños. Segun el material, ¿cuales afirmaciones sobre esta decision son CORRECTAS? Selecciona las 3 que correspondan.',
+      opts:[
+        'La decision es coherente con el material, que establece que un Scrum Team es "generalmente 10 personas o menos" y que "Scrum Teams demasiado grandes deberian considerar reorganizarse en multiples Scrum Teams cohesivos, cada uno enfocado en el mismo producto"',
+        'Si se dividen en dos equipos, ambos deben de todas formas compartir el mismo Objetivo del Producto, el mismo Product Backlog y el mismo Product Owner, segun exige explicitamente el material para multiples Scrum Teams trabajando en un producto compartido',
+        'La razon tecnica detras de mantener equipos pequeños es que "los equipos mas pequeños se comunican mejor y son mas productivos", segun la observacion textual del material',
+        'Es tecnicamente invalido dividir el equipo, porque el material establece que un Scrum Team debe tener siempre exactamente el mismo numero de Developers, Product Owners y Scrum Masters (proporcion 1:1:1) sin importar el tamaño total del equipo'
+      ],
+      correct:[0,1,2],
+      just:'El material es explicito: "El Scrum Team es lo suficientemente pequeño como para seguir siendo agil y lo suficientemente grande como para completar un trabajo significativo dentro de un Sprint, generalmente 10 personas o menos" y agrega que "Scrum Teams demasiado grandes deberian considerar reorganizarse en multiples Scrum Teams cohesivos (cohesionados), cada uno enfocado en el mismo producto" (correcto). Tambien establece textualmente que "Multiples Scrum Teams deben compartir el mismo Objetivo del Producto, el Product Backlog y el Product Owner" (correcto). Y justifica la preferencia por equipos pequeños con la frase directa "hemos descubierto que los equipos mas pequeños se comunican mejor y son mas productivos" (correcto). La opcion D es FALSA e inventa una regla de proporcion fija que no existe en el material: un Scrum Team consta de un unico Scrum Master, un unico Product Owner y un numero variable de Developers (no una proporcion 1:1:1), y el numero de Developers no esta fijado a un valor exacto, solo acotado por el criterio de "10 personas o menos" en total para todo el equipo.'
+    },
+    { text:'En la Cooperativa ANDES, el Scrum Master decide que, como el equipo "necesita mas estructura", el asignara personalmente cada tarea especifica a cada Developer todas las mañanas antes del Daily Scrum, indicando exactamente quien debe programar cada modulo y en que orden. ¿Cuales afirmaciones sobre esta situacion son CORRECTAS segun el material sobre auto-gestion? Selecciona las 3 que correspondan.',
+      opts:[
+        'Esta practica contradice el principio de que los equipos de Scrum "son autogestionados, lo que significa que internamente deciden quien hace que, cuando y como" -- el Scrum Master asignando tareas individuales reemplaza esa decision interna del equipo',
+        'El material distingue Auto-gestionados (deciden internamente quien hace que, cuando y como) de Auto-organizados (eligen la mejor manera de realizar su trabajo, en lugar de ser dirigidos por otros fuera del equipo); en ambos casos la caracteristica central es que la direccion NO proviene de una persona externa al trabajo tecnico especifico que se esta ejecutando, lo cual la practica descrita viola',
+        'La Responsabilidad de los Developers incluye "Adaptar su plan cada dia hacia el Objetivo del Sprint" y "Responsabilizarse mutuamente como profesionales" -- ambas responsabilidades presuponen que son los propios Developers quienes deciden y ajustan su trabajo, no que reciben asignaciones diarias impuestas por el Scrum Master',
+        'La practica es correcta porque, segun el material, el rol del Scrum Master incluye literalmente "asignar tareas especificas a los Developers cada mañana para maximizar la eficiencia del Sprint Backlog"'
+      ],
+      correct:[0,1,2],
+      just:'El material define a los equipos de Scrum como "autogestionados, lo que significa que internamente deciden quien hace que, cuando y como" (correcto). Tambien distingue explicitamente Auto-gestionados de Auto-organizados citando la Guia 2017 ("Equipos Auto-organizados eligen la mejor manera de realizar su trabajo, en lugar de ser dirigidos por otros fuera del equipo") y la definicion de Auto-gestionados de la guia actual, coincidiendo ambas en que la direccion no debe venir de alguien externo a la ejecucion tecnica (correcto). Las Responsabilidades de los Developers listadas textualmente ("Crear un plan para el Sprint, el Sprint Backlog", "Adaptar su plan cada dia hacia el Objetivo del Sprint", "Responsabilizarse mutuamente como profesionales") presuponen que son ellos quienes deciden como convertir el Product Backlog en Incrementos, sin que "nadie mas les diga como convertir los elementos del Product Backlog en Incrementos de valor" (correcto, cita literal del material sobre Sprint Planning). La opcion D es FALSA e inventa una responsabilidad del Scrum Master que no existe: el material describe al Scrum Master sirviendo al equipo mediante coaching en autogestion, eliminando impedimentos y asegurando que los eventos se cumplan -- nunca asignando tareas tecnicas individuales, lo cual seria precisamente lo opuesto a fomentar la autogestion.'
+    },
+    { text:'El Product Owner de la Cooperativa ANDES delega en un analista de negocio la redaccion detallada de los elementos del Product Backlog, pero sigue firmando personalmente cada decision de orden y prioridad. Un stakeholder se queja diciendo: "entonces el Product Owner ya no es responsable de nada, delego todo". ¿Cuales afirmaciones sobre las responsabilidades del Product Owner son CORRECTAS segun el material? Selecciona las 3 que correspondan.',
+      opts:[
+        'El material aclara explicitamente que "el Product Owner puede delegar" la gestion del Product Backlog, pero "el Product Owner sigue siendo el responsable aunque delegue" -- por lo tanto el reclamo del stakeholder es incorrecto: delegar tareas no elimina la responsabilidad final del Product Owner',
+        'Entre las responsabilidades explicitas del Product Owner esta "Ordenar los elementos del Product Backlog (Decidir)", una decision que en este caso el Product Owner conserva personalmente, coherente con mantener su responsabilidad aunque delegue la redaccion detallada',
+        'El Product Owner "no es un comite, es una persona"; sus caracteristicas clave segun el material son Conocimiento, Autoridad y Disponibilidad -- delegar la redaccion de elementos no contradice ninguna de estas tres caracteristicas siempre que el Product Owner conserve la autoridad de decision final',
+        'Es tecnicamente imposible que un Product Owner delegue cualquier parte de la gestion del Product Backlog, ya que el material establece que toda la gestion del Product Backlog debe ser realizada personalmente y sin ninguna excepcion por el propio Product Owner'
+      ],
+      correct:[0,1,2],
+      just:'El material establece textualmente bajo "Responsabilidades de un Product Owner": "El Product Owner puede delegar" y, en la linea siguiente, "El Product Owner sigue siendo el responsable aunque delegue" (correcto, contradice directamente el reclamo del stakeholder). Tambien lista "Ordenar los elementos del Product Backlog (Decidir)" como parte de la gestion efectiva del Product Backlog, exactamente la actividad que el Product Owner del caso conserva (correcto). Ademas, el material describe al Product Owner como "no es un comite, es una persona" con tres caracteristicas clave -- Conocimiento, Autoridad, Disponibilidad -- y delegar la redaccion detallada de elementos (una tarea operativa) mientras se conserva la Autoridad de decidir el orden es plenamente compatible con esas caracteristicas (correcto). La opcion D es FALSA y contradice directamente la cita textual "El Product Owner puede delegar", que es justamente la base que permite este escenario del caso.'
+    },
+    { text:'Durante una discusion, un Developer confunde a un usuario final del sistema de creditos con un "Stakeholder" y a un miembro regulador del Banco Central con un Developer del equipo. ¿Cuales afirmaciones ayudan a corregir esta confusion segun las definiciones del material? Selecciona las 3 que correspondan.',
+      opts:[
+        'Un Stakeholder se define como "una persona, grupo u organizacion que afecta o puede verse afectado por las acciones de una organizacion" -- tanto un usuario final del sistema de creditos como un regulador del Banco Central pueden calificar como Stakeholders si se ven afectados por el producto, pero eso NO los convierte en miembros del Scrum Team',
+        'Scrum define solo tres responsabilidades especificas DENTRO del Scrum Team: los Developers, el Product Owner y el Scrum Master; el material aclara ademas que "dentro de un Scrum Team, no hay subequipos ni jerarquias" -- un regulador externo del Banco Central no encaja en ninguna de esas tres responsabilidades internas',
+        'El Scrum Master "sirve a la organizacion" ayudando a "eliminar las barreras entre los interesados y los Scrum Teams", lo cual presupone que Stakeholders (como el regulador) y el Scrum Team son grupos DISTINTOS entre los cuales puede haber barreras que eliminar -- si fueran el mismo grupo no existirian barreras que eliminar entre ellos',
+        'Segun el material, cualquier persona externa que participe en una sola Sprint Review pasa automaticamente a ser miembro permanente del Scrum Team para todos los Sprints subsiguientes, incluyendo los reguladores del Banco Central que asistan a presenciar un incremento'
+      ],
+      correct:[0,1,2],
+      just:'El material define Stakeholder textualmente como "una persona, grupo u organizacion que afecta o puede verse afectado por las acciones de una organizacion" -- una definicion amplia que incluye tanto a usuarios finales como a reguladores externos, sin convertirlos en parte del Scrum Team (correcto). El material tambien es explicito: "Scrum define tres responsabilidades especificas dentro del equipo de Scrum: Los desarrolladores (Developers), El propietario del producto (Product Owner), Scrum Master" y "dentro de un Scrum Team, no hay subequipos ni jerarquias" -- un regulador no pertenece a ninguna de esas tres categorias (correcto). Ademas, entre los servicios del Scrum Master a la organizacion esta "Eliminar las barreras entre los interesados y los Scrum Teams", frase que solo tiene sentido si Stakeholders (interesados) y Scrum Team son conjuntos distintos con una posible barrera entre ambos (correcto). La opcion D es una invencion sin ninguna base en el material: asistir a una Sprint Review (evento abierto a Stakeholders para inspeccionar el incremento) no convierte a nadie en miembro del Scrum Team; de hecho la Sprint Review existe precisamente para que Stakeholders externos colaboren sin ser parte formal del equipo.'
+    },
+    { text:'El equipo discute los cinco valores de Scrum aplicados a un incidente real: durante el Sprint, un Developer descubre que subestimo gravemente la complejidad de integrar el sistema con el Banco Central, y en vez de ocultarlo, lo comunica de inmediato al equipo en el Daily Scrum del dia siguiente, aunque eso implique reconocer un error de estimacion frente a sus compañeros. ¿Cuales valores de Scrum, segun sus definiciones textuales en el material, estan siendo demostrados mas directamente en esta situacion? Selecciona las 3 que correspondan.',
+      opts:[
+        'Franqueza (Openness): el material la define como que "el equipo de Scrum y sus partes interesadas estan abiertos sobre el trabajo y los desafios", exactamente lo que hace el Developer al comunicar el problema de inmediato en lugar de ocultarlo',
+        'Coraje: definido como que "los miembros del equipo de Scrum tienen el valor de hacer lo correcto y de trabajar en problemas complejos" -- reconocer publicamente una subestimacion incorrecta frente al equipo requiere ese valor',
+        'Respeto: el material indica que los miembros del equipo "se den permiso para tener un mal dia de vez en cuando, y reconozcan los logros de cada uno" -- el ambiente de respeto es lo que permite que admitir un error no se perciba como un fracaso personal sino como informacion util para el equipo',
+        'Enfoque unicamente, ya que el material define este valor como "el compromiso exclusivo de nunca cometer errores de estimacion en ningun Sprint", por lo que esta situacion demuestra precisamente el incumplimiento del valor de Enfoque y ningun otro valor'
+      ],
+      correct:[0,1,2],
+      just:'La situacion demuestra Franqueza tal como la define el material ("el equipo de Scrum y sus partes interesadas estan abiertos sobre el trabajo y los desafios") porque el Developer comunica el problema en vez de esconderlo (correcto). Tambien demuestra Coraje ("los miembros del equipo de Scrum tienen el valor de hacer lo correcto y de trabajar en problemas complejos"), porque admitir una subestimacion frente al equipo exige valentia (correcto). Y se apoya en un ambiente de Respeto, ya que el material especifica que los miembros "se den permiso para tener un mal dia de vez en cuando, y reconozcan los logros de cada uno" -- ese respeto mutuo es lo que hace seguro admitir el error sin temor a represalias (correcto). La opcion D es FALSA e inventa una definicion incorrecta de Enfoque: el material define Enfoque como que el "enfoque principal es el trabajo del Sprint para hacer el mejor progreso posible hacia estos objetivos" (concentracion en el Sprint y el Product Goal), no como "nunca cometer errores de estimacion" -- esa definicion inventada no aparece en ningun punto del material.'
+    }
+  ]
+},
+
+{ id:2, title:'Eventos de Scrum: Sprint, Planning, Daily, Review y Retrospective', icon:'⏱', color:'green', type:'truefalse',
+  desc:'Timeboxes exactos \u00b7 Proposito de cada evento \u00b7 Cancelacion del Sprint \u00b7 Tres temas del Sprint Planning',
+  questions:[
+    { text:'En la Cooperativa ANDES, el equipo trabaja en Sprints de tres semanas. Segun el material, para un Sprint de esta duracion, el limite de tiempo de la Sprint Retrospective debe ser proporcionalmente menor a las tres horas que corresponden a un Sprint de un mes completo.',
+      correct:true,
+      just:'VERDADERO. El material establece que la Sprint Retrospective "tiene un tiempo limitado a maximo tres horas para un Sprint de un mes" y agrega explicitamente "para Sprints mas cortos, el evento suele ser de menor duracion". Un Sprint de tres semanas es mas corto que el de un mes usado como referencia maxima, por lo que el timebox debe reducirse proporcionalmente y no debe extenderse a las tres horas completas reservadas para Sprints de un mes.'
+    },
+    { text:'Segun el material, si durante el Daily Scrum de la Cooperativa ANDES surge una discusion tecnica profunda sobre como resolver un problema de sincronizacion de datos con el core bancario, lo correcto es que esa discusion se realice completa dentro del Daily Scrum, incluso si eso significa exceder los 15 minutos, porque el Daily Scrum es el unico momento del dia en que los Developers pueden ajustar su plan.',
+      correct:false,
+      just:'FALSO. El material aclara explicitamente que "el Daily Scrum no es la unica vez que los desarrolladores pueden ajustar su plan" y que "frecuentemente se reunen durante todo el dia para debatir (discusiones) de forma mas detalladas sobre la adaptacion o volver a planificar del resto del trabajo del Sprint". El Daily Scrum es un evento de 15 minutos (maximo) cuyo proposito es inspeccionar el progreso y ajustar el proximo trabajo planeado, no resolver en detalle cada problema tecnico -- las discusiones profundas deben trasladarse a reuniones adicionales fuera del timebox del Daily Scrum, no extender este ultimo.'
+    },
+    { text:'De acuerdo con el material, si a mitad de un Sprint el Objetivo del Sprint de la Cooperativa ANDES se vuelve obsoleto porque el regulador cambio abruptamente la normativa de creditos, el Scrum Master tiene la autoridad de cancelar el Sprint inmediatamente para evitar seguir invirtiendo esfuerzo en un objetivo invalido.',
+      correct:false,
+      just:'FALSO. El material especifica con precision: "Un Sprint podria cancelarse si el Objetivo del Sprint se vuelve obsoleto" pero inmediatamente aclara "Solo el Product Owner tiene la autoridad para cancelar el Sprint". El Scrum Master, aunque facilita el proceso y podria identificar la necesidad del cambio, no tiene la autoridad formal de decidir la cancelacion -- esa decision, al igual que el orden y la gestion del Product Backlog, corresponde exclusivamente al Product Owner.'
+    },
+    { text:'Segun el material, la Sprint Review de la Cooperativa ANDES debe entenderse principalmente como una sesion de trabajo colaborativa entre el Scrum Team y los interesados para inspeccionar el resultado del Sprint y decidir adaptaciones futuras, y el material advierte explicitamente que el Scrum Team debe evitar limitarla a una simple presentacion.',
+      correct:true,
+      just:'VERDADERO. El material lo indica de forma textual: "La Sprint Review es una sesion de trabajo y el Scrum Team debe evitar limitarla a una presentacion". Su proposito declarado es "inspeccionar el resultado del Sprint y determinar futuras adaptaciones", y en ella "los asistentes colaboran sobre que hacer a continuacion" y el Product Backlog "tambien se puede ajustar para satisfacer nuevas oportunidades" -- una dinamica claramente colaborativa y no unidireccional como seria una presentacion formal.'
+    },
+    { text:'Segun el material, durante el Sprint Planning de la Cooperativa ANDES, es el Scrum Master quien decide finalmente que elementos especificos del Product Backlog se incluiran en el Sprint, mientras que los Developers solo ejecutan esa decision sin haber participado en la conversacion previa con el Product Owner.',
+      correct:false,
+      just:'FALSO. El material describe el "Tema dos: ¿Que se puede hacer en este Sprint?" indicando que "a traves de una conversacion (discussion en Ingles) con el propietario del producto (Product Owner), los Desarrolladores seleccionan los elementos del Product Backlog para incluir en el Sprint actual". Son los Developers -- en conversacion directa con el Product Owner -- quienes seleccionan los elementos, no el Scrum Master; el material tampoco atribuye al Scrum Master la decision final del contenido del Sprint en ningun punto, siendo su rol facilitar el evento, no decidir el alcance tecnico.'
+    }
+  ]
+},
+
+{ id:3, title:'Artefactos de Scrum: Product Backlog, Sprint Backlog e Incremento', icon:'📦', color:'orange', type:'multiple',
+  desc:'Los tres compromisos \u00b7 Refinamiento \u00b7 Composicion del Sprint Backlog \u00b7 Definicion de Terminado',
+  questions:[
+    { text:'Un stakeholder de la Cooperativa ANDES pregunta por que el Product Backlog no tiene una fecha de "version final" en la que se considere completamente terminado y cerrado. Segun el material, ¿cual es la respuesta tecnicamente correcta?',
+      opts:[
+        'Porque el Product Backlog es "una lista emergente y ordenada de lo que se necesita para mejorar el producto"; mientras el producto exista y el Objetivo del Producto (el compromiso asociado a este artefacto) no se haya cumplido o abandonado, el Product Backlog sigue evolucionando mediante refinamiento continuo -- no esta diseñado para "cerrarse" en una version final mientras el producto siga vigente',
+        'Porque el material establece que todo Product Backlog debe cerrarse obligatoriamente despues de exactamente 12 Sprints, momento en el cual se considera terminado sin importar el estado del producto',
+        'Porque el Product Backlog no es responsabilidad de nadie en particular dentro del Scrum Team, por lo que nunca se actualiza ni se cierra formalmente, quedando congelado desde el primer Sprint Planning',
+        'Porque el Product Backlog se cierra automaticamente en el momento exacto en que se completa el primer Incremento, ya que a partir de ahi el trabajo restante se gestiona unicamente a traves del Sprint Backlog'
+      ],
+      correct:0,
+      just:'El material define el Product Backlog como "una lista emergente y ordenada de lo que se necesita para mejorar el producto. Es la unica fuente del trabajo realizado por el Scrum Team", y el compromiso asociado a este artefacto es el Objetivo del Producto, un objetivo a largo plazo: "El Objetivo del Producto es el objetivo a largo plazo del Scrum Team. Ellos deben cumplir (o abandonar) un objetivo antes de asumir el siguiente". Ademas, el refinamiento del Product Backlog es "una actividad continua". Nada de esto sugiere una fecha de cierre fija; el Backlog permanece abierto y evoluciona mientras el producto exista y su objetivo no se cumpla o abandone. Las opciones B, C y D inventan reglas (12 Sprints exactos, ausencia total de responsable, cierre tras el primer Incremento) que no aparecen en ningun punto del material y contradicen ademas que el Product Owner es explicitamente responsable de la gestion efectiva del Product Backlog.'
+    },
+    { text:'Un Developer de la Cooperativa ANDES afirma: "El Sprint Backlog es basicamente lo mismo que el Product Backlog, solo que con menos elementos". Segun la composicion exacta que el material atribuye al Sprint Backlog, ¿por que esta afirmacion es imprecisa?',
+      opts:[
+        'Porque el Sprint Backlog se compone de tres elementos especificos que van mas alla de ser un simple subconjunto de elementos: "El Objetivo del Sprint (por que)", "El conjunto de elementos del Product Backlog seleccionados para el Sprint (que)" y "El plan de accion para entregar el Incremento (como)" -- incluye tanto el proposito (Objetivo del Sprint) como un plan de ejecucion, elementos que el Product Backlog en si mismo no contiene',
+        'Porque en realidad el Sprint Backlog contiene absolutamente todos los elementos del Product Backlog sin excepcion, siendo identico en tamaño pero renombrado unicamente por razones de terminologia formal',
+        'Porque el Sprint Backlog es un artefacto que unicamente pertenece al Product Owner, mientras que el Product Backlog es un artefacto compartido por todo el Scrum Team, siendo esa la unica diferencia relevante entre ambos segun el material',
+        'Porque el Product Backlog no tiene ningun compromiso asociado mientras que el Sprint Backlog si lo tiene, siendo esta la unica diferencia estructural entre ambos artefactos que el material reconoce'
+      ],
+      correct:0,
+      just:'El material define con precision: "El Sprint Backlog se compone de: 1. El Objetivo del Sprint (por que), 2. El conjunto de elementos del Product Backlog seleccionados para el Sprint (que), 3. El plan de accion para entregar el Incremento (como)". No es simplemente "menos elementos" del Product Backlog: incorpora un compromiso propio (el Objetivo del Sprint) y un plan de ejecucion tactico que el Product Backlog -- una lista general de trabajo pendiente para todo el producto -- no contiene. Ademas, "es un plan realizado por y para los Developers", con una funcion distinta a la del Product Backlog, que es gestionado principalmente por el Product Owner. La opcion B es falsa: el Sprint Backlog contiene SOLO los elementos SELECCIONADOS para ese Sprint, no todos los del Product Backlog. La opcion C es falsa: el material asigna la gestion del Product Backlog al Product Owner, pero el Sprint Backlog es explicitamente "un plan realizado por y para los Developers", no del Product Owner. La opcion D es falsa: ambos artefactos si tienen compromiso asociado (Objetivo del Producto para el Product Backlog, Objetivo del Sprint para el Sprint Backlog).'
+    },
+    { text:'Durante el Sprint, un elemento del Product Backlog de la Cooperativa ANDES ("Modulo de validacion de garantias") se completa segun el criterio del Developer que lo desarrollo, pero aun no ha sido validado contra la Definicion de Terminado acordada por el equipo (que incluye pruebas automatizadas y revision de un segundo Developer). Segun el material, ¿que es tecnicamente correcto en este punto?',
+      opts:[
+        'El trabajo ya puede considerarse parte de un Incremento y presentarse en la Sprint Review, porque el criterio subjetivo del Developer que lo desarrollo es suficiente para declarar el elemento como terminado',
+        'El trabajo NO puede considerarse parte de un Incremento, porque el material establece explicitamente que "el trabajo no puede considerarse parte de un Incremento a menos que cumpla con la Definicion de Terminado"; ademas, "no se publican ni presentan en el Sprint Review elementos del Product Backlog que no cumplen con la Definicion de Terminado", por lo que el elemento debe volver al Product Backlog para consideracion futura hasta cumplir el criterio completo (pruebas automatizadas y revision del segundo Developer)',
+        'El trabajo puede presentarse en la Sprint Review unicamente si el Product Owner personalmente decide ignorar la Definicion de Terminado para ese Sprint especifico, ya que segun el material la Definicion de Terminado es una sugerencia flexible y no un compromiso formal del artefacto Incremento',
+        'El trabajo debe descartarse permanentemente y eliminarse del Product Backlog, ya que el material indica que cualquier elemento que no cumpla la Definicion de Terminado en el Sprint en que se trabajo pierde su lugar en el Product Backlog de forma definitiva'
+      ],
+      correct:1,
+      just:'El material es categorico: "El trabajo no puede considerarse parte de un Incremento a menos que cumpla con la Definicion de Terminado" y "No se publican ni presentan en el Sprint Review elementos del Product Backlog que no cumplen con la Definicion de Terminado". Ademas especifica el destino correcto: "Los elementos del Product Backlog que no cumplen con la definicion de terminado vuelven al Product Backlog para ser considerados en el futuro". El criterio subjetivo de un solo Developer no sustituye la Definicion de Terminado, que es un compromiso formal del artefacto Incremento y una "descripcion formal del estado del Incremento cuando cumple con las medidas de calidad requeridas para el producto" acordada por todo el equipo (o los estandares de la organizacion). La opcion A contradice directamente esa regla. La opcion C es falsa: la Definicion de Terminado es un compromiso formal, no una sugerencia flexible, y el material no le otorga al Product Owner la potestad de ignorarla unilateralmente para casos puntuales. La opcion D tambien es falsa: el material indica que el elemento vuelve al Product Backlog "para ser considerados en el futuro", no que se elimine definitivamente.'
+    },
+    { text:'La Cooperativa ANDES tiene dos Scrum Teams -- "Equipo Creditos" y "Equipo Ahorros" -- trabajando sobre el mismo producto integrado. El "Equipo Creditos" quiere usar una Definicion de Terminado mas estricta (con pruebas de seguridad adicionales) que el "Equipo Ahorros". Segun el material sobre multiples equipos trabajando en un mismo producto, ¿que es correcto?',
+      opts:[
+        'Es aceptable que cada equipo use su propia Definicion de Terminado sin ninguna coordinacion entre ambos, ya que el material no hace ninguna distincion entre un unico Scrum Team y multiples Scrum Teams compartiendo un producto respecto a la Definicion de Terminado',
+        'Segun el material, "si hay varios Scrum Teams trabajando juntos en un producto, deben definir y cumplir mutuamente la misma Definicion de Terminado" -- por lo tanto, el "Equipo Creditos" no puede simplemente aplicar una definicion mas estricta de forma unilateral sin que ambos equipos acuerden y compartan la misma Definicion de Terminado para todo el producto integrado',
+        'La Definicion de Terminado unicamente aplica al Scrum Master de cada equipo por separado, por lo que la coordinacion entre "Equipo Creditos" y "Equipo Ahorros" es responsabilidad exclusiva de ambos Scrum Masters y no involucra en absoluto a los Developers ni al Product Owner',
+        'El material indica que cuando existen multiples equipos, la Definicion de Terminado deja de ser necesaria por completo, siendo reemplazada unicamente por el criterio individual de cada Developer en cada equipo'
+      ],
+      correct:1,
+      just:'El material lo establece de forma explicita en el contexto de Incremento y Definicion de Terminado: "Si hay varios Scrum Teams trabajando juntos en un producto, deben definir y cumplir mutuamente la misma Definicion de Terminado". Esto significa que la coordinacion y el acuerdo compartido son obligatorios, no opcionales, precisamente para garantizar que los Incrementos de ambos equipos "funcionen juntos" de forma consistente en el mismo producto integrado -- el "Equipo Creditos" no puede imponer unilateralmente una definicion mas estricta sin que ambos equipos la adopten en conjunto. La opcion A contradice directamente esta regla explicita. La opcion C es falsa: el material no restringe la responsabilidad de la Definicion de Terminado unicamente a los Scrum Masters; de hecho, son los Developers quienes deben "adherirse a la Definicion de Terminado" en su trabajo diario. La opcion D es falsa y contradice el proposito mismo de la Definicion de Terminado, que sigue siendo obligatoria (y aun mas critica) cuando multiples equipos comparten un producto.'
+    },
+    { text:'Un miembro del equipo de la Cooperativa ANDES pregunta si es posible entregar a los stakeholders un Incremento del sistema de creditos antes de que termine el Sprint, en vez de esperar hasta la Sprint Review. Segun el material sobre el artefacto Incremento, ¿cual es la respuesta correcta?',
+      opts:[
+        'No es posible bajo ninguna circunstancia: el material establece que el unico momento valido para que un stakeholder reciba cualquier Incremento es exclusivamente durante la Sprint Review, sin excepciones',
+        'Si es posible: el material indica explicitamente que "se puede entregar un Incremento a los interesados antes del final del Sprint" y aclara ademas que "la Sprint Review nunca debe considerarse una puerta para liberar valor" -- es decir, la Sprint Review no es el unico ni el obligatorio punto de entrega de valor, solo un momento de inspeccion formal',
+        'Solo es posible si el Incremento representa el 100% del Objetivo del Producto completo, ya que el material prohibe entregar Incrementos parciales a los stakeholders en cualquier momento del Sprint',
+        'Es posible unicamente si el Product Owner cancela formalmente el Sprint antes de la entrega, ya que segun el material la unica forma de liberar valor antes del cierre natural del Sprint es a traves de una cancelacion previa del mismo'
+      ],
+      correct:1,
+      just:'El material lo declara sin ambiguedad en la seccion de Incremento: "Se puede entregar un Incremento a los interesados antes del final del Sprint" y remata con "La Sprint Review nunca debe considerarse una puerta para liberar valor". Esto significa que la entrega de valor puede -- y frecuentemente deberia -- ocurrir de forma continua durante el Sprint, y que la Sprint Review es un evento de inspeccion y adaptacion formal, no el unico "portal" autorizado para que el valor llegue a los usuarios. La opcion A contradice directamente esta cita textual. La opcion C es falsa: el material no exige que un Incremento represente el 100% del Objetivo del Producto; de hecho aclara que "se pueden crear multiples Incrementos dentro de un Sprint" y que cada uno es solo "un peldaño concreto hacia el Objetivo del Producto", no el objetivo completo. La opcion D es falsa e inventa una condicion (cancelacion del Sprint) que no tiene ninguna relacion logica ni textual con la entrega temprana de valor descrita en el material.'
+    }
+  ]
+},
+
+{ id:4, title:'Terminologia Clave de Scrum -- Completa los Enunciados', icon:'🧩', color:'teal', type:'dragdrop',
+  desc:'Empirismo \u00b7 INVEST \u00b7 Planning Poker \u00b7 Efecto Hawthorne \u00b7 Scrum de Scrums -- completa cada enunciado con el termino correcto',
+  bankWords:['Empirismo','INVEST','Planning Poker','Efecto Hawthorne','Scrum de Scrums'],
+  questions:[
+    { before:'El termino que describe la base filosofica segun la cual "el conocimiento proviene de la experiencia y de la toma de decisiones con base en lo observado", en contraste directo con la planificacion previa y los planes predictivos basados en hechos no concretos, se llama ',
+      after:'; sobre esta base se sostienen los tres pilares de Transparencia, Inspeccion y Adaptacion que dan forma al Control de Procesos Empiricos de Scrum.',
+      correct:'Empirismo',
+      just:'El material titula esta seccion explicitamente "Empirismo" y la define asi: "El empirismo afirma que el conocimiento proviene de la experiencia y de la toma de decisiones con base en lo observado" y aclara que "lo contrario al empirismo es usar planificacion previa, procesos definidos, planes predictivos, hechos no concretos". Es la base filosofica de todo el marco de Scrum, sobre la que se sostienen los tres pilares (Transparencia, Inspeccion, Adaptacion) y el Control de Procesos Empiricos, que "aprende a medida que avanzamos" y "espera y acepta el cambio".'
+    },
+    { before:'El acronimo que resume el conjunto de criterios ampliamente aceptados para evaluar la calidad de una historia de usuario -- Independiente, Negociable, Valiosa, Estimable, Pequeña (Sucinta) y Comprobable -- se conoce como ',
+      after:', y si una historia de usuario no cumple con alguno de estos criterios, el equipo deberia considerar volver a redactarla.',
+      correct:'INVEST',
+      just:'El material define: "El acronimo INVEST ayuda a recordar un conjunto de criterios o lista de verificacion ampliamente aceptados para evaluar la calidad de una historia de usuario", detallando cada letra: "I ndependent / Independiente", "N egotiable / Negociable", "V aluable (o vertical)", "E stimable", "S mall / Pequeña", "T estable / Comprobable". El material agrega: "Si la historia no cumple con uno de estos criterios, es posible que el equipo desee volver a redactarla o incluso considerar una reescritura".'
+    },
+    { before:'La tecnica de estimacion definida y nombrada por primera vez por James Grenning en 2002 y popularizada despues por Mike Cohn, donde cada miembro del equipo sostiene un juego de cartas con valores numericos y las revela simultaneamente para estimar el esfuerzo de una historia de usuario, se conoce como ',
+      after:', un enfoque lúdico de estimacion ampliamente utilizado por equipos agiles.',
+      correct:'Planning Poker',
+      just:'El material lo describe bajo el titulo "Estimacion Planning Poker": "Fue definido y nombrado por primera vez por James Grenning en 2002 y mas tarde popularizado por Mike Cohn. Un enfoque ludico de la estimacion, utilizado por muchos equipos agiles. El equipo se reune en presencia del cliente o propietario del producto. Alrededor de la mesa, cada miembro del equipo sostiene un juego de cartas, con valores numericos apropiados para la estimacion de puntos de una historia de usuario".'
+    },
+    { before:'En la tecnica de levantamiento de requisitos de Observacion Directa (Shadowing), el sesgo especifico donde las personas observadas modifican su comportamiento habitual precisamente porque saben que estan siendo observadas -- lo cual puede hacer que el analista registre un proceso mas ordenado del que realmente ocurre a diario -- se conoce como ',
+      after:'; por esta razon la matriz diagnostica del material recomienda combinar al menos dos tecnicas de levantamiento de requisitos para triangular la verdad, en lugar de confiar unicamente en la observacion directa.',
+      correct:'Efecto Hawthorne',
+      just:'El material, en la "Matriz Diagnostica: Seleccion de Tecnicas en PYMEs", clasifica la Observacion Directa como de aplicabilidad "Alta" pero advierte explicitamente el sesgo: "Efecto Hawthorne (actuar diferente al ser observado)". Este sesgo es distinto del que afecta a las Entrevistas ("el efecto de lo que el jefe quiere escuchar") o al Analisis de Documentos ("Documentacion desactualizada"). Por esta razon, el "Consejo de Consultor" del material cierra con: "La mejor estrategia combina al menos dos tecnicas para triangular la verdad" -- ninguna tecnica aislada es suficiente para obtener una imagen fiable del proceso AS-IS.'
+    },
+    { before:'La tecnica para escalar Scrum a grupos grandes (mas de una docena de personas), donde se dividen en equipos agiles de 5 a 10 personas y cada sub-equipo designa a un "embajador" para participar en una reunion diaria conjunta con embajadores de los demas equipos, coordinando impedimentos entre equipos, se conoce como ',
+      after:', que da seguimiento a estos elementos de coordinacion mediante su propia acumulacion (backlog) de temas inter-equipos.',
+      correct:'Scrum de Scrums',
+      just:'El material lo define asi: "Scrum de Scrums: Una tecnica para escalar Scrum a grupos grandes (mas de una docena de personas), que consiste en dividir los grupos en equipos agiles de 5-10. Cada scrum diario dentro de un sub-equipo termina designando a un miembro como \\"embajador\\" para participar en una reunion diaria con embajadores de otros equipos, llamada Scrum de Scrums", donde "se espera que la resolucion de impedimentos se concentre en los desafios de coordinacion entre los equipos" y "hara un seguimiento de estos elementos a traves de una acumulacion propia".'
+    }
+  ]
+},
+
+{ id:5, title:'Integracion: Manifiesto Agil, Refinamiento y Escalado del Framework', icon:'🏆', color:'blue', type:'multiselect',
+  desc:'Declaracion de Interdependencia \u00b7 Refinamiento del Product Backlog \u00b7 Time-Boxing \u00b7 Sprint Planning integral \u00b7 Dashboard gerencial y KPIs (Sprint 3) -- selecciona las que correspondan',
+  questions:[
+    { text:'El Product Owner de la Cooperativa ANDES dedica dos horas cada semana, fuera de cualquier evento formal del Sprint, a dividir historias de usuario grandes en historias mas pequeñas y a agregarles estimaciones preliminares junto a un par de Developers. ¿Cuales afirmaciones sobre esta practica son CORRECTAS segun el material? Selecciona las 3 que correspondan.',
+      opts:[
+        'Esta practica corresponde al Refinamiento del Product Backlog, que el material define como "el acto de dividir y definir aun mas los elementos del Product Backlog en elementos mas pequeños y precisos" y que es "una actividad continua para agregar detalles, como una descripcion, orden y tamaño"',
+        'El Refinamiento del Product Backlog no es en si mismo uno de los cinco eventos formales de Scrum (Sprint, Sprint Planning, Daily Scrum, Sprint Review, Sprint Retrospective); el material lo representa como una actividad que ocurre en paralelo dentro del Sprint, alimentando al Sprint Planning, coherente con que el Product Owner lo realice fuera de un evento formal especifico',
+        'El material aclara que "los Developers que realizaran el trabajo son responsables del dimensionamiento", mientras que "el Product Owner puede influir en los Developers ayudandolos a entender y seleccionar sus mejores alternativas" -- es decir, es correcto que Developers participen en el proceso de estimacion junto al Product Owner, pero la estimacion final es responsabilidad de los Developers, no del Product Owner en solitario',
+        'Esta practica es invalida porque el material prohibe explicitamente cualquier actividad relacionada con el Product Backlog que ocurra fuera del evento formal Sprint Planning'
+      ],
+      correct:[0,1,2],
+      just:'El material define el Refinamiento del Product Backlog exactamente como se describe: "el acto de dividir y definir aun mas los elementos del Product Backlog en elementos mas pequeños y precisos... Esta es una actividad continua para agregar detalles, como una descripcion, orden y tamaño" (correcto). Los diagramas del material ("Eventos Scrum") ubican el "Product Backlog Refinement" como una actividad paralela alrededor del ciclo del Sprint, no como uno de los cinco eventos formales con timebox propio (Sprint, Sprint Planning, Daily Scrum, Sprint Review, Sprint Retrospective), coherente con que pueda ocurrir en cualquier momento fuera de esos eventos formales (correcto). Sobre el dimensionamiento: "Los Developers que realizaran el trabajo son responsables del dimensionamiento" y "El Product Owner puede influir en los Developers ayudandolos a entender y seleccionar sus mejores alternativas" -- confirmando que es un trabajo colaborativo pero con la decision tecnica final en manos de los Developers (correcto). La opcion D es FALSA: el material no prohibe el refinamiento fuera del Sprint Planning; al contrario, lo describe como una actividad continua que alimenta al Sprint Planning, no restringida a el.'
+    },
+    { text:'Un instructor le explica al equipo de la Cooperativa ANDES que "aumentar el retorno de inversion enfocandose en el flujo continuo de valor" y "asumir que habra incertidumbre y superarla mediante iteraciones, anticipacion y adaptacion" son dos de los seis valores de una declaracion escrita en 2005 como suplemento al Manifiesto Agil por un grupo de 15 lideres de proyectos. ¿Cuales afirmaciones sobre esta declaracion son CORRECTAS segun el material? Selecciona las 3 que correspondan.',
+      opts:[
+        'La declaracion mencionada es la Declaracion de Interdependencia, que el material describe como escrita "a principios del 2005 por un grupo de 15 lideres de proyectos como un suplemento al Manifiesto Agil"',
+        'Los dos valores citados en el enunciado corresponden textualmente a los valores 1 y 3 de los "6 Valores Declaracion de Interdependencia" listados en el material: "Aumentamos el retorno de inversion, al enfocarnos en el flujo continuo de valor" y "Asumimos que habra incertidumbre y las superamos a traves de iteraciones, anticipacion y adaptacion"',
+        'La Declaracion de Interdependencia es un documento completamente distinto e independiente del Manifiesto Agil (2001), enfocado especificamente en reforzar una mentalidad de desarrollo agil "particularmente en la gestion de proyectos complejos e inciertos", segun el material',
+        'La Declaracion de Interdependencia y el Manifiesto Agil son el mismo documento publicado el mismo dia por los mismos 17 autores, solo que con dos titulos alternativos segun el pais donde se distribuyera'
+      ],
+      correct:[0,1,2],
+      just:'El material describe la Declaracion de Interdependencia con precision: "fue escrita a principios del 2005 por un grupo de 15 lideres de proyectos como un suplemento al Manifiesto Agil" (correcto). Los "6 Valores Declaracion de Interdependencia" listados textualmente incluyen exactamente "1. Aumentamos el retorno de inversion, al enfocarnos en el flujo continuo de valor" y "3. Asumimos que habra incertidumbre y las superamos a traves de iteraciones, anticipacion y adaptacion" (correcto, citas directas). El material tambien indica que "enumera seis valores de gestion necesarios para reforzar una mentalidad de desarrollo agil, particularmente en la gestion de proyectos complejos e inciertos", describiendola como un documento suplementario y distinto (correcto). La opcion D es FALSA: el material distingue claramente dos eventos y grupos de autores diferentes -- el Manifiesto Agil fue redactado en 2001 por "diecisiete criticos del desarrollo de software", mientras que la Declaracion de Interdependencia fue escrita en 2005 por "un grupo de 15 lideres de proyectos" como un documento suplementario posterior, no simultaneo ni con los mismos autores.'
+    },
+    { text:'El Scrum Master de la Cooperativa ANDES decide fijar el timebox de cada Daily Scrum en exactamente 45 minutos "para dar tiempo a que todos hablen con calma", argumentando que el Time-Boxing es solo una sugerencia flexible que cada equipo puede ajustar libremente segun su comodidad. ¿Cuales afirmaciones sobre el Time-Boxing segun el material permiten evaluar correctamente esta decision? Selecciona las 3 que correspondan.',
+      opts:[
+        'El material advierte que "un Time-Boxing arbitrario puede llevar a la desmotivacion del equipo y puede tener como consecuencia la creacion de un entorno opresivo, por lo que Time-Boxing debe ser utilizado de manera apropiada" -- fijar 45 minutos sin justificacion tecnica, muy por encima del limite definido, es precisamente el tipo de aplicacion arbitraria que el material advierte evitar',
+        'El material define el Daily Scrum con un limite explicito: "es un evento de 15 minutos (maximo) para los desarrolladores del equipo de Scrum" -- el timebox no es una sugerencia libre sino un limite maximo definido para este evento especifico',
+        'Entre los beneficios del Time-Boxing bien aplicado, el material menciona "procesos de desarrollo eficiente", "menos gastos generales" y "alta velocidad para los equipos" -- beneficios que se pierden si el timebox se extiende arbitrariamente sin necesidad real, como en este caso de 45 minutos para un evento definido en 15',
+        'El material establece que el unico timebox verdaderamente flexible en todo el marco de Scrum es el del Daily Scrum, mientras que todos los demas eventos (Sprint Planning, Sprint Review, Sprint Retrospective) tienen limites estrictos e inamovibles sin ninguna excepcion'
+      ],
+      correct:[0,1,2],
+      just:'El material advierte explicitamente sobre el Time-Boxing: "Un Time-Boxing arbitrario puede llevar a la desmotivacion del equipo y puede tener como consecuencia la creacion de un entorno opresivo, por lo que Time-Boxing debe ser utilizado de manera apropiada" (correcto, aplica directamente a extender el Daily Scrum sin justificacion). El material define el Daily Scrum con precision como "un evento de 15 minutos (maximo)" (correcto, contradice la idea de que 45 minutos serian aceptables sin mas). Entre los beneficios citados del Time-Boxing estan "Procesos de desarrollo eficiente", "Menos gastos generales", "Alta velocidad para los equipos" y "Ayuda a gestionar eficazmente la planificacion y ejecucion de proyectos" -- beneficios que se erosionan si el timebox se extiende sin necesidad (correcto). La opcion D es FALSA: el material no distingue al Daily Scrum como el "unico timebox flexible"; de hecho, para TODOS los eventos aclara que "para Sprints mas cortos, el evento suele ser de menor duracion" (es decir, la flexibilidad hacia ABAJO existe para todos los eventos segun la duracion del Sprint), pero eso es distinto de permitir extender arbitrariamente HACIA ARRIBA el limite maximo definido para cualquiera de ellos, incluido el Daily Scrum.'
+    },
+    { text:'Analizando el Sprint Planning de la Cooperativa ANDES para el proximo Sprint del modulo de creditos, el equipo identifica que aun no ha definido claramente "por que" este Sprint es valioso para el negocio, aunque ya tienen una lista tentativa de elementos del Product Backlog seleccionados. ¿Cuales afirmaciones sobre los tres temas del Sprint Planning son CORRECTAS segun el material? Selecciona las 3 que correspondan.',
+      opts:[
+        'El "Tema Uno: ¿Por que este Sprint es valioso?" es donde "el Product Owner propone como el producto podria Incrementar su valor y utilidad en el Sprint actual" y luego "todo el Scrum Team colabora para definir un objetivo de Sprint" -- este tema aun no esta resuelto en el caso descrito, lo cual es un problema porque "el Objetivo del Sprint debe completarse (finalizarse) antes de que termine la Sprint Planning"',
+        'El "Tema dos: ¿Que se puede hacer en este Sprint?" es donde, mediante conversacion con el Product Owner, "los Desarrolladores seleccionan los elementos del Product Backlog para incluir en el Sprint actual" -- coherente con que el equipo del caso ya tenga avanzada una lista tentativa de elementos, aunque el Objetivo del Sprint (Tema Uno) siga pendiente',
+        'El "Tema tres: ¿Como se realizara el trabajo elegido?" implica que, para cada elemento seleccionado, "los Developers planifican el trabajo necesario para crear un Incremento que cumpla con la Definicion de Terminado", normalmente descomponiendo el trabajo en unidades de un dia o menos, y "la forma de hacerlo queda a criterio exclusivo de los Developers"',
+        'Los tres temas del Sprint Planning deben resolverse estrictamente en el orden inverso (primero Tema tres, luego Tema dos, y finalmente Tema Uno), por lo que el equipo de la Cooperativa ANDES esta cometiendo un error de secuencia al haber avanzado con la seleccion de elementos antes de definir el Objetivo del Sprint'
+      ],
+      correct:[0,1,2],
+      just:'El material describe el "Tema Uno: ¿Por que este Sprint es valioso?" precisamente asi, y remarca que "El Objetivo del Sprint debe completarse (finalizarse) antes de que termine la Sprint Planning" -- es decir, es un requisito de cierre del evento, no algo que pueda quedar pendiente indefinidamente (correcto). El "Tema dos: ¿Que se puede hacer en este Sprint?" describe la seleccion colaborativa de elementos del Product Backlog entre Developers y Product Owner (correcto, coherente con el avance parcial del equipo en el caso). El "Tema tres: ¿Como se realizara el trabajo elegido?" describe la descomposicion en unidades pequeñas a criterio exclusivo de los Developers ("Nadie mas les dice como convertir los elementos del Product Backlog en Incrementos de valor") (correcto). La opcion D es FALSA: el material presenta los tres temas en el orden Uno-Dos-Tres (por que, que, como) como una secuencia logica natural del evento -- no exige un orden inverso estricto, y en la practica el material no prohibe cierto grado de superposicion entre temas mientras el Objetivo del Sprint quede finalizado antes de cerrar el evento completo.'
+    },
+    { text:'El Sprint 3 del Sistema de Gestion de Creditos y Ahorros de la Cooperativa ANDES exige implementar un dashboard gerencial con minimo 5 KPIs visualizados graficamente. El equipo Senior decide: (1) crear un unico endpoint GET /dashboard/kpis que retorna todos los KPIs en un solo JSON, calculados con una consulta SQL optimizada mediante subconsultas (por ejemplo, SELECT (SELECT COUNT(*) FROM ventas WHERE DATE(fecha)=CURDATE()) as ventas_hoy, (SELECT SUM(monto) FROM ventas WHERE MONTH(fecha)=MONTH(NOW())) as revenue_mes...); (2) usar Chart.js para renderizar barras, lineas y pie charts; y (3) implementar filtros dinamicos con fetch/AJAX que llaman chart.update() en lugar de recargar la pagina completa. ¿Cuales afirmaciones sobre estas decisiones tecnicas son CORRECTAS segun la consigna del Sprint 3? Selecciona las 3 que correspondan.',
+      opts:[
+        'Consolidar el calculo de todos los KPIs en una sola consulta SQL optimizada con subconsultas y exponerlos en un unico endpoint GET /dashboard/kpis reduce la cantidad de round-trips entre el frontend y el backend, en comparacion con hacer una peticion HTTP separada por cada KPI individual',
+        'Usar chart.update() tras modificar los datasets del grafico (en vez de destruir y recrear la instancia de Chart.js o recargar la pagina completa) es la forma correcta de redibujar un grafico existente cuando el usuario cambia un filtro dinamico, preservando la instancia ya inicializada del objeto Chart',
+        'Chart.js soporta de forma nativa multiples tipos de visualizacion mencionados en la consigna (barras con type: "bar", lineas y pie charts) mediante la propiedad type del objeto de configuracion, junto con la propiedad data (labels y datasets) y options (por ejemplo, responsive: true y la posicion de la leyenda)',
+        'El endpoint GET /dashboard/kpis nunca deberia usar subconsultas SQL, ya que la unica forma valida de calcular multiples KPIs segun buenas practicas es realizar una consulta separada por cada KPI y consolidarlas manualmente en el backend con un bucle for'
+      ],
+      correct:[0,1,2],
+      just:'Consolidar el calculo en una sola consulta SQL con subconsultas (como el ejemplo de la consigna: ventas_hoy, revenue_mes, etc. en una sola sentencia SELECT) y exponerlo en un unico endpoint reduce la latencia total porque evita multiples round-trips HTTP separados, uno por cada KPI (correcto, es una practica estandar de optimizacion de dashboards). chart.update() es precisamente el metodo de Chart.js diseñado para redibujar un grafico existente tras modificar sus datos, evitando destruir y recrear la instancia completa o recargar la pagina -- coherente con el paso de filtros dinamicos de la consigna ("redibujar los graficos con chart.update()") (correcto). Chart.js efectivamente soporta bar, line y pie (entre otros) mediante la propiedad type, junto con data (labels, datasets) y options (responsive, plugins.legend.position), tal como muestra el ejemplo de la consigna (correcto). La opcion D es FALSA: la consigna misma ejemplifica el uso de subconsultas SQL para calcular multiples KPIs en una sola consulta optimizada ("SELECT (SELECT COUNT(*) FROM ventas...) as ventas_hoy, (SELECT SUM(monto)...) as revenue_mes..."), que es precisamente la practica recomendada -- lo contrario (una consulta separada por cada KPI con un bucle en el backend) generaria mas carga en la base de datos y mas latencia, no menos.'
+    }
+  ]
+}
+
+];
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildActiveSection(sec) {
+  const s = JSON.parse(JSON.stringify(sec));
+  s.questions = shuffle(s.questions);
+  if (s.type === 'multiple') {
+    s.questions = s.questions.map(q => {
+      const indexed = q.opts.map((opt, i) => ({ opt, i }));
+      const sh = shuffle(indexed);
+      const newCorrect = sh.findIndex(x => x.i === q.correct);
+      return { ...q, opts: sh.map(x => x.opt), correct: newCorrect };
+    });
+  } else if (s.type === 'multiselect') {
+    s.questions = s.questions.map(q => {
+      const indexed = q.opts.map((opt, i) => ({ opt, i }));
+      const sh = shuffle(indexed);
+      const correctSet = new Set(q.correct);
+      const newCorrect = sh.reduce((acc, x, ni) => { if (correctSet.has(x.i)) acc.push(ni); return acc; }, []);
+      return { ...q, opts: sh.map(x => x.opt), correct: newCorrect };
+    });
+  } else if (s.type === 'dragdrop') {
+    s.bankWords = shuffle(s.bankWords);
+  }
+  return s;
+}
+
+let ACTIVE_SECTIONS = [];
+
+const CLRS = {
+  blue:  {tab:'#007AFF', badge:'bg-blue-100 text-blue-700'},
+  purple:{tab:'#AF52DE', badge:'bg-purple-100 text-purple-700'},
+  green: {tab:'#34C759', badge:'bg-green-100 text-green-700'},
+  orange:{tab:'#FF9500', badge:'bg-orange-100 text-orange-700'},
+  teal:  {tab:'#5AC8FA', badge:'bg-cyan-100 text-cyan-700'},
+};
+
+let state = {
+  screen: 'intake',
+  student: null,
+  current: 0,
+  answers: null,
+  submitted: false,
+  seconds: 60*60,
+  timerInterval: null,
+  selectedChip: null,
+  consent: false,
+};
+
+function formatDateTimeLocal(date) {
+  const pad = n => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+function formatDateTimeForDisplay(value) {
+  const date = value ? new Date(value) : new Date();
+  return date.toLocaleString('es-BO', {dateStyle:'full', timeStyle:'short'});
+}
+
+function checkIntake() {
+  const n = document.getElementById('inp-nombre').value.trim();
+  const c = document.getElementById('inp-codigo').value.trim();
+  const eEl = document.getElementById('inp-email');
+  const e = eEl ? eEl.value.trim() : '';
+  // Validación permisiva: acepta cualquier texto con @ y al menos un punto después
+  const emailOk = e.length > 0 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+  const f = document.getElementById('inp-fecha').value;
+  const consentInput = document.getElementById('inp-consent');
+  state.consent = consentInput ? consentInput.checked : state.consent;
+  const ok = n && c && emailOk && f && state.consent;
+  const btn = document.getElementById('btn-start');
+  if (!btn) return;
+  if (ok) {
+    btn.disabled = false;
+    btn.style.background = '#007AFF';
+    btn.style.color = '#fff';
+    btn.className = 'w-full py-4 rounded-2xl font-bold text-base transition-all active:scale-95 cursor-pointer shadow-md';
+    btn.textContent = 'Comenzar Examen ▶';
+  } else {
+    btn.disabled = true;
+    btn.style.background = '';
+    btn.style.color = '';
+    btn.className = 'w-full py-4 rounded-2xl font-bold text-base bg-gray-200 text-gray-400 transition-all cursor-not-allowed';
+    btn.textContent = 'Completar todos los campos para continuar';
+  }
+}
+
+function toggleConsent(checked) {
+  state.consent = typeof checked === 'boolean' ? checked : !state.consent;
+  const input = document.getElementById('inp-consent');
+  if (input) input.checked = state.consent;
+  const box = document.getElementById('consent-box');
+  if (box) {
+    if (state.consent) {
+      box.style.background = '#007AFF';
+      box.style.borderColor = '#007AFF';
+      box.innerHTML = '<svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    } else {
+      box.style.background = '';
+      box.style.borderColor = '';
+      box.innerHTML = '';
+    }
+  }
+  checkIntake();
+}
+
+function initializeIntakeScreen() {
+  document.getElementById('inp-fecha').value = formatDateTimeLocal(new Date());
+  checkIntake();
+  // Forzar re-evaluación después de que el browser procese todos los valores iniciales
+  setTimeout(checkIntake, 100);
+  var _poll = setInterval(function() {
+    var el = document.getElementById('intake-screen');
+    if (!el || el.style.display === 'none') { clearInterval(_poll); return; }
+    checkIntake();
+  }, 250);
+}
+
+function startExam() {
+  const n = document.getElementById('inp-nombre').value.trim();
+  const c = document.getElementById('inp-codigo').value.trim();
+  const e = document.getElementById('inp-email').value.trim();
+  const f = document.getElementById('inp-fecha').value;
+  const emailOk = e.length > 0 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+  if (!n||!c||!emailOk||!f||!state.consent) return;
+
+  state.student = { nombre:n, codigo:c, email:e, startTime: formatDateTimeForDisplay(f) };
+  ACTIVE_SECTIONS = shuffle(SECTIONS).map(buildActiveSection);
+  state.answers = ACTIVE_SECTIONS.map(sec => {
+    if (sec.type === 'multiselect') {
+      return Array(sec.questions.length).fill(null).map(() => []);
+    } else {
+      return Array(sec.questions.length).fill(null);
+    }
+  });
+
+  document.getElementById('hd-student').textContent = `${n} · ${c}`;
+  document.getElementById('intake-screen').style.display = 'none';
+  document.getElementById('app-shell').style.display = '';
+  startTimer();
+  render();
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initializeIntakeScreen);
+} else {
+  initializeIntakeScreen();
+}
+
+function startTimer() {
+  state.timerInterval = setInterval(()=>{
+    state.seconds--;
+    const m = String(Math.floor(state.seconds/60)).padStart(2,'0');
+    const s = String(state.seconds%60).padStart(2,'0');
+    const el = document.getElementById('timer');
+    if (el) { el.textContent=`${m}:${s}`; if(state.seconds<=300) el.classList.add('text-ios-red','font-black'); }
+    if (state.seconds<=0){ clearInterval(state.timerInterval); confirmSubmit(true); }
+  },1000);
+}
+
+function countAnswered(){
+  let n=0;
+  ACTIVE_SECTIONS.forEach((sec,si)=>{
+    sec.questions.forEach((_,qi)=>{
+      const a=state.answers[si][qi];
+      if(sec.type==='multiselect') { if(a&&a.length>0) n++; }
+      else if(a!==null) n++;
+    });
+  });
+  return n;
+}
+
+function updateProgress(){
+  const ans=countAnswered();
+  document.getElementById('progress-bar').style.width=(ans/30*100)+'%';
+  document.getElementById('prog-pct').textContent=`${ans} / 30`;
+  document.getElementById('prog-label').textContent=`Seccion ${state.current+1} de 6`;
+}
+
+function updateTabs(){
+  ACTIVE_SECTIONS.forEach((sec,i)=>{
+    const tab=document.getElementById(`tab-${i}`);
+    if(!tab) return;
+    tab.textContent = `${sec.icon} ${sec.title.split(' ')[0]}`;
+    tab.className='stab';
+    if(i===state.current){
+      tab.classList.add('active');
+      tab.style.background=CLRS[sec.color].tab;
+      tab.style.borderColor=CLRS[sec.color].tab;
+    } else {
+      tab.style.background=''; tab.style.borderColor='';
+      const a=state.answers[i];
+      const done = sec.type==='multiselect' ? a.some(x=>x&&x.length>0) : a.some(x=>x!==null);
+      if(done) tab.classList.add('done');
+    }
+  });
+}
+
+function render(){ updateTabs(); updateProgress(); updateNavButtons(); renderSection(state.current); }
+
+function updateNavButtons(){
+  const prev=document.getElementById('btn-prev');
+  const next=document.getElementById('btn-next');
+  const sub=document.getElementById('btn-submit');
+  if(prev) prev.disabled=state.current===0;
+  if(next&&sub){
+    if(state.current===ACTIVE_SECTIONS.length-1){ next.style.display='none'; sub.style.display=''; }
+    else { next.style.display=''; sub.style.display='none'; }
+  }
+}
+
+function renderSection(idx, scrollMode){
+  const sec=ACTIVE_SECTIONS[idx];
+  const col=CLRS[sec.color];
+  const main=document.getElementById('main-content');
+  const prevScroll = scrollMode === 'keep' ? window.scrollY : null;
+  let h=`<div class="section-in"><div class="card p-5 mb-5"><div class="flex items-start gap-3"><span class="text-3xl">${sec.icon}</span><div><div class="flex items-center gap-2 mb-1 flex-wrap"><h2 class="text-xl font-bold text-gray-900">${sec.title}</h2><span class="text-xs px-2 py-0.5 rounded-full font-semibold ${col.badge}">${sec.type==='multiple'?'Opcion multiple (1 correcta)':sec.type==='multiselect'?'Seleccion multiple (2+ correctas)':sec.type==='truefalse'?'Verdadero / Falso':'Completar parrafos'}</span></div><p class="text-xs text-ios-second">${sec.desc}</p></div></div></div>`;
+  if(sec.type==='multiple') h+=renderMultiple(sec,idx,col);
+  else if(sec.type==='multiselect') h+=renderMultiSelect(sec,idx,col);
+  else if(sec.type==='truefalse') h+=renderTrueFalse(sec,idx,col);
+  else h+=renderDragDrop(sec,idx,col);
+  h+=`</div>`;
+  main.innerHTML=h;
+  if (prevScroll !== null) {
+    requestAnimationFrame(() => window.scrollTo({top: prevScroll}));
+  } else if (scrollMode !== false) {
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+  if(sec.type==='dragdrop') initDragDrop(idx);
+}
+
+function renderMultiple(sec,si,col){
+  let h='<div class="space-y-4">';
+  sec.questions.forEach((q,qi)=>{
+    const ans=state.answers[si][qi]; const sub=state.submitted;
+    h+=`<div class="card p-5"><div class="flex gap-3 mb-4"><span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 ${col.badge}">${qi+1}</span><p class="text-gray-800 font-medium leading-snug text-sm">${q.text}</p></div><div class="space-y-2">`;
+    q.opts.forEach((opt,oi)=>{
+      let cls='opt p-3 flex items-start gap-3';
+      let circleStyle='width:20px;height:20px;border-radius:99px;border:2px solid #D1D5DB;flex-shrink:0;margin-top:2px';
+      let circleInner='';
+      if(!sub&&ans===oi){ cls+=' sel'; circleStyle='width:20px;height:20px;border-radius:99px;border:2px solid #007AFF;background:#007AFF;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center'; circleInner='<span style="width:8px;height:8px;background:#fff;border-radius:99px;display:block"></span>'; }
+      if(sub&&oi===q.correct){ cls+=' ok'; circleStyle='width:20px;height:20px;border-radius:99px;background:#34C759;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center'; circleInner='<span style="color:#fff;font-size:11px;font-weight:bold">&#10003;</span>'; }
+      if(sub&&ans===oi&&oi!==q.correct){ cls+=' fail'; circleStyle='width:20px;height:20px;border-radius:99px;background:#FF3B30;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center'; circleInner='<span style="color:#fff;font-size:11px;font-weight:bold">&#10007;</span>'; }
+      const icon=`<span class="opt-circle" data-opt-circle="${si}-${qi}-${oi}" style="${circleStyle}">${circleInner}</span>`;
+      h+=`<div class="${cls}" data-opt="${si}-${qi}-${oi}" onclick="${sub?'':'selectSingle('+si+','+qi+','+oi+')'}">${icon}<span class="text-sm text-gray-800">${opt}</span></div>`;
+    });
+    if(sub) h+=`<div class="mt-3 p-3 rounded-xl text-xs leading-relaxed ${ans===q.correct?'bg-green-50 text-green-800':'bg-red-50 text-red-800'}"><span class="font-bold">${ans===q.correct?'&#10003; Correcto':'&#10007; Incorrecto &mdash; la respuesta era: &ldquo;'+q.opts[q.correct]+'&rdquo;'}</span><span class="block mt-1 opacity-80">&#128161; ${q.just}</span></div>`;
+    h+=`</div></div>`;
+  });
+  return h+'</div>';
+}
+
+function selectSingle(si,qi,oi){
+  if(state.submitted) return;
+  state.answers[si][qi]=oi;
+  const q=ACTIVE_SECTIONS[si].questions[qi];
+  q.opts.forEach((_,i)=>{
+    const el=document.querySelector('[data-opt="'+si+'-'+qi+'-'+i+'"]');
+    if(!el) return;
+    const isSel=i===oi;
+    el.className='opt p-3 flex items-start gap-3'+(isSel?' sel':'');
+    const circle=el.querySelector('[data-opt-circle]');
+    if(circle){
+      if(isSel){
+        circle.style.cssText='width:20px;height:20px;border-radius:99px;border:2px solid #007AFF;background:#007AFF;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center';
+        circle.innerHTML='<span style="width:8px;height:8px;background:#fff;border-radius:99px;display:block"></span>';
+      } else {
+        circle.style.cssText='width:20px;height:20px;border-radius:99px;border:2px solid #D1D5DB;background:transparent;flex-shrink:0;margin-top:2px';
+        circle.innerHTML='';
+      }
+    }
+  });
+  updateProgress();
+}
+
+function renderMultiSelect(sec,si,col){
+  let h=`<div class="space-y-4"><div class="flex items-center gap-2 px-1"><span class="w-5 h-5 rounded bg-purple-100 flex items-center justify-center text-purple-700 text-xs flex-shrink-0">&#9745;</span><p class="text-xs text-ios-second">Selecciona <strong>todas</strong> las opciones correctas. Solo obtienes el punto si marcas exactamente las correctas.</p></div>`;
+  sec.questions.forEach((q,qi)=>{
+    const sel=state.answers[si][qi]||[]; const sub=state.submitted;
+    const correct=new Set(q.correct);
+    const allOk = sel.length===q.correct.length && q.correct.every(c=>sel.includes(c));
+    h+=`<div class="card p-5"><div class="flex gap-3 mb-4"><span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 ${col.badge}">${qi+1}</span><p class="text-gray-800 font-medium leading-snug text-sm">${q.text}</p></div><div class="space-y-2">`;
+    q.opts.forEach((opt,oi)=>{
+      const isSelected=sel.includes(oi);
+      const isCorrect=correct.has(oi);
+      let cls='opt p-3 flex items-start gap-3';
+      let boxCls='cb-box mt-0.5';
+      let boxInner='';
+      if(!sub){
+        if(isSelected){ cls+=' sel'; boxCls+=' checked'; boxInner='<svg width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'; }
+      } else {
+        if(isSelected&&isCorrect)  { cls+=' ok';     boxCls+=' ok-check';     boxInner='<svg width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'; }
+        if(isSelected&&!isCorrect) { cls+=' fail';   boxCls+=' fail-check';   boxInner='<span style="color:white;font-size:10px;font-weight:bold">&#10007;</span>'; }
+        if(!isSelected&&isCorrect) { cls+=' missed'; boxCls+=' missed-check'; boxInner='<span style="color:white;font-size:10px;font-weight:bold">!</span>'; }
+      }
+      h+=`<div class="${cls}" data-mopt="${si}-${qi}-${oi}" onclick="${sub?'':'toggleMulti('+si+','+qi+','+oi+')'}"><span class="opt-cb ${boxCls}" data-cb="${si}-${qi}-${oi}">${boxInner}</span><span class="text-sm text-gray-800">${opt}</span></div>`;
+    });
+    if(sub){
+      h+=`<div class="mt-3 p-3 rounded-xl text-xs leading-relaxed ${allOk?'bg-green-50 text-green-800':'bg-red-50 text-red-800'}"><span class="font-bold">${allOk?'&#10003; Todas las correctas seleccionadas':'&#10007; Seleccion incorrecta o incompleta'}</span><span class="block mt-1 opacity-80">&#128161; ${q.just}</span></div>`;
+    } else {
+      h+=`<p class="text-xs text-ios-second mt-2 pl-1" data-count="${si}-${qi}">Seleccionadas: ${sel.length} de ${q.correct.length} necesarias</p>`;
+    }
+    h+=`</div></div>`;
+  });
+  return h+'</div>';
+}
+
+function toggleMulti(si,qi,oi){
+  if(state.submitted) return;
+  const arr=state.answers[si][qi]||[];
+  const idx=arr.indexOf(oi);
+  if(idx>=0) arr.splice(idx,1); else arr.push(oi);
+  state.answers[si][qi]=arr;
+  const isSel=arr.includes(oi);
+  const el=document.querySelector('[data-mopt="'+si+'-'+qi+'-'+oi+'"]');
+  if(el){
+    el.className='opt p-3 flex items-start gap-3'+(isSel?' sel':'');
+    const cb=el.querySelector('[data-cb]');
+    if(cb){
+      if(isSel){
+        cb.className='opt-cb cb-box checked mt-0.5';
+        cb.innerHTML='<svg width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      } else {
+        cb.className='opt-cb cb-box mt-0.5';
+        cb.innerHTML='';
+      }
+    }
+  }
+  const counter=document.querySelector('[data-count="'+si+'-'+qi+'"]');
+  if(counter){
+    const q=ACTIVE_SECTIONS[si].questions[qi];
+    counter.textContent='Seleccionadas: '+arr.length+' de '+q.correct.length+' necesarias';
+  }
+  updateProgress();
+}
+
+function renderTrueFalse(sec,si,col){
+  let h='<div class="space-y-4">';
+  sec.questions.forEach((q,qi)=>{
+    const ans=state.answers[si][qi]; const sub=state.submitted;
+    let tCls='tf flex-1', fCls='tf flex-1';
+    if(!sub){ if(ans===true) tCls+=' sel-true'; if(ans===false) fCls+=' sel-false'; }
+    else {
+      if(q.correct===true)  tCls+=' ok'; else tCls+=(ans===true?' fail':'');
+      if(q.correct===false) fCls+=' ok'; else fCls+=(ans===false?' fail':'');
+    }
+    h+=`<div class="card p-5"><div class="flex gap-3 mb-4"><span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 ${col.badge}">${qi+1}</span><p class="text-gray-800 font-medium leading-snug text-sm">${q.text}</p></div><div class="flex gap-3"><div class="${tCls}" data-tf="${si}-${qi}-true" onclick="${sub?'':'selectTF('+si+','+qi+',true)'}">&#10003; Verdadero</div><div class="${fCls}" data-tf="${si}-${qi}-false" onclick="${sub?'':'selectTF('+si+','+qi+',false)'}">&#10007; Falso</div></div>`;
+    if(sub){ const ok=ans===q.correct;
+      h+=`<div class="mt-3 p-3 rounded-xl text-xs leading-relaxed ${ok?'bg-green-50 text-green-800':'bg-red-50 text-red-800'}"><span class="font-bold">${ok?'&#10003; Correcto':'&#10007; La respuesta es '+(q.correct?'Verdadero':'Falso')}</span><span class="block mt-1 opacity-80">&#128161; ${q.just}</span></div>`;
+    }
+    h+=`</div>`;
+  });
+  return h+'</div>';
+}
+
+function selectTF(si,qi,val){
+  if(state.submitted) return;
+  state.answers[si][qi]=val;
+  const trueEl=document.querySelector('[data-tf="'+si+'-'+qi+'-true"]');
+  const falseEl=document.querySelector('[data-tf="'+si+'-'+qi+'-false"]');
+  if(trueEl) trueEl.className='tf flex-1'+(val===true?' sel-true':'');
+  if(falseEl) falseEl.className='tf flex-1'+(val===false?' sel-false':'');
+  updateProgress();
+}
+
+function renderDragDrop(sec,si,col){
+  const used=state.answers[si].filter(a=>a!==null);
+  const hasActive = !!state.selectedChip;
+  let bank=`<div id="word-bank-sticky" class="card p-4 mb-4" style="position:sticky;top:140px;z-index:30;box-shadow:0 4px 20px rgba(0,0,0,.13);transition:box-shadow .2s ease"><div class="flex items-center justify-between mb-2 gap-2"><p class="text-xs font-semibold text-ios-second uppercase tracking-wide">Banco de palabras</p>${hasActive?`<span class="text-xs text-ios-blue font-semibold animate-pulse">Desplazate y toca el espacio en blanco</span>`:`<span class="text-xs text-ios-second">Toca una palabra para seleccionarla</span>`}</div><div class="flex flex-wrap gap-2">`;
+  sec.bankWords.forEach(w=>{
+    const isUsed   = used.includes(w);
+    const isActive = state.selectedChip===w;
+    let cls='chip';
+    if(isUsed)   cls+=' used';
+    if(isActive) cls+=' active';
+    bank+=`<span class="${cls}" onclick="chipClick(this.dataset.word)" data-word="${w}">${w}</span>`;
+  });
+  bank+=`</div></div>`;
+  let qs='<div class="space-y-4">';
+  sec.questions.forEach((q,qi)=>{
+    const placed=state.answers[si][qi]; const sub=state.submitted;
+    let bCls='blank', bTxt=placed||'toca aqui';
+    if(placed) bCls+=' ready';
+    if(sub&&placed){ bCls=placed===q.correct?'blank ok':'blank fail'; }
+    qs+=`<div class="card p-5"><div class="flex gap-3 mb-3"><span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 ${col.badge}">${qi+1}</span><p class="text-xs font-semibold text-ios-second uppercase tracking-wide mt-1.5">Completa el enunciado</p></div><p class="text-gray-800 text-sm leading-relaxed">${q.before}<span class="${bCls}" id="blank-${si}-${qi}" onclick="blankClick(${si},${qi})">${bTxt}</span>${q.after}</p>`;
+    if(sub&&placed){ const ok=placed===q.correct;
+      qs+=`<div class="mt-3 p-3 rounded-xl text-xs leading-relaxed ${ok?'bg-green-50 text-green-800':'bg-red-50 text-red-800'}"><span class="font-bold">${ok?'&#10003; Correcto':'&#10007; La palabra correcta es: '+q.correct}</span><span class="block mt-1 opacity-80">&#128161; ${q.just}</span></div>`;
+    }
+    qs+=`</div>`;
+  });
+  return bank+qs+'</div>';
+}
+
+function chipClick(w){
+  if(state.submitted) return;
+  const used=state.answers[state.current].filter(a=>a!==null);
+  if(used.includes(w)&&state.selectedChip!==w) return;
+  state.selectedChip=state.selectedChip===w?null:w;
+  renderSection(state.current,'keep');
+}
+
+function blankClick(si,qi){
+  if(state.submitted||!state.selectedChip) return;
+  state.answers[si][qi]=state.selectedChip;
+  const blank=document.getElementById(`blank-${si}-${qi}`);
+  if(blank){
+    blank.textContent=state.selectedChip;
+    blank.classList.add('ready');
+  }
+  state.selectedChip=null;
+  updateProgress();
+  renderSection(state.current,'keep');
+}
+
+function initDragDrop(idx){}
+
+function goSection(idx){ state.current=idx; state.selectedChip=null; render(); }
+function prevSection(){ if(state.current>0){ state.current--; state.selectedChip=null; render(); } }
+function nextSection(){ if(state.current<ACTIVE_SECTIONS.length-1){ state.current++; state.selectedChip=null; render(); } }
+
+function confirmSubmit(auto=false){
+  if(!auto){
+    showConfirmModal('¿Deseas entregar el examen?', 'No podrás volver atrás. Las preguntas sin responder quedarán en blanco.', function(){
+      doSubmit();
+    });
+    return;
+  }
+  doSubmit();
+}
+
+function showConfirmModal(title, message, onConfirm){
+  // Eliminar modal previo si existe
+  var prev = document.getElementById('confirm-modal');
+  if(prev) prev.remove();
+
+  var modal = document.createElement('div');
+  modal.id = 'confirm-modal';
+  modal.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;padding:24px;backdrop-filter:blur(4px)';
+  modal.innerHTML = '<div style="background:#fff;border-radius:20px;padding:28px 24px;max-width:340px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.25);text-align:center">' +
+    '<div style="font-size:2rem;margin-bottom:12px">📋</div>' +
+    '<p style="font-weight:700;font-size:1rem;color:#1a1a1a;margin:0 0 8px">' + title + '</p>' +
+    '<p style="font-size:.85rem;color:#6C6C70;line-height:1.5;margin:0 0 24px">' + message + '</p>' +
+    '<div style="display:flex;gap:10px">' +
+      '<button id="modal-cancel" style="flex:1;padding:13px;border-radius:13px;border:2px solid #E5E5EA;background:#fff;font-weight:600;font-size:.9rem;color:#6C6C70;cursor:pointer">Cancelar</button>' +
+      '<button id="modal-confirm" style="flex:1;padding:13px;border-radius:13px;border:none;background:#34C759;color:#fff;font-weight:700;font-size:.9rem;cursor:pointer;box-shadow:0 4px 14px rgba(52,199,89,.35)">Entregar</button>' +
+    '</div></div>';
+
+  document.body.appendChild(modal);
+
+  document.getElementById('modal-cancel').onclick = function(){
+    modal.remove();
+  };
+  document.getElementById('modal-confirm').onclick = function(){
+    modal.remove();
+    onConfirm();
+  };
+  // Cerrar al tocar el fondo
+  modal.addEventListener('click', function(e){
+    if(e.target === modal) modal.remove();
+  });
+}
+
+function doSubmit(){
+  clearInterval(state.timerInterval);
+  state.submitted=true;
+
+  const correct = ACTIVE_SECTIONS.reduce((sum, sec, si) => {
+    return sum + sec.questions.filter((q, qi) => {
+      const ans = state.answers[si][qi];
+      if (sec.type === 'multiselect') {
+        const ansSet = new Set(ans);
+        const corrSet = new Set(q.correct);
+        return ansSet.size === corrSet.size && [...corrSet].every(c => ansSet.has(c));
+      } else if (sec.type === 'truefalse' || sec.type === 'multiple' || sec.type === 'dragdrop') {
+        return ans === q.correct;
+      }
+      return false;
+    }).length;
+  }, 0);
+
+  const total = ACTIVE_SECTIONS.reduce((sum, s) => sum + s.questions.length, 0);
+  const pct = Math.round((correct / total) * 100);
+  const grade = (correct / total * 20).toFixed(2);
+
+  const ring = document.getElementById('score-ring');
+  if(ring){ ring.style.borderColor = pct>=80?'#34C759':pct>=60?'#FF9500':'#FF3B30'; }
+  document.getElementById('score-num').textContent = correct;
+  document.getElementById('score-label').textContent = pct + '% — ' + (pct>=80?'Excelente':pct>=60?'Bueno':pct>=40?'Regular':'Necesita refuerzo');
+  document.getElementById('score-sub').textContent = correct + ' de ' + total + ' respuestas correctas · Nota: ' + grade + '/20 pts';
+  document.getElementById('res-nombre').textContent = state.student.nombre;
+  document.getElementById('res-codigo').textContent = state.student.codigo;
+  document.getElementById('res-grade').textContent = grade + '/20';
+
+  let breakdown = '';
+  ACTIVE_SECTIONS.forEach((sec, si) => {
+    const sectionCorrect = sec.questions.filter((q, qi) => {
+      const ans = state.answers[si][qi];
+      if (sec.type === 'multiselect') {
+        const ansSet = new Set(ans);
+        const corrSet = new Set(q.correct);
+        return ansSet.size === corrSet.size && [...corrSet].every(c => ansSet.has(c));
+      } else if (sec.type === 'truefalse' || sec.type === 'multiple' || sec.type === 'dragdrop') {
+        return ans === q.correct;
+      }
+    }).length;
+    const pctSec = Math.round((sectionCorrect / sec.questions.length) * 100);
+    breakdown += '<div class="p-3 rounded-lg bg-gray-50 flex justify-between items-center"><span><strong>' + sec.icon + ' ' + sec.title + '</strong><br><span class="text-xs text-ios-second">' + sectionCorrect + '/' + sec.questions.length + ' correctas</span></span><span class="text-lg font-bold ' + (pctSec>=75?'text-green-600':pctSec>=50?'text-orange-600':'text-red-600') + '">' + pctSec + '%</span></div>';
+  });
+  document.getElementById('breakdown').innerHTML = breakdown;
+
+  const insights = generateInsights(ACTIVE_SECTIONS, state.answers);
+  let insightsHtml = '';
+  insights.forEach((insight) => {
+    insightsHtml += '<div class="insight-card ' + insight.level + '"><div class="ic-title">' + insight.topic + '</div><div class="ic-text">' + insight.recommendation + '</div></div>';
+  });
+  document.getElementById('insights-container').innerHTML = insightsHtml || '<p class="text-ios-second text-xs">Analisis en progreso...</p>';
+
+  document.getElementById('app-shell').style.display = 'none';
+  document.getElementById('results-overlay').style.display = '';
+  window.scrollTo({top:0});
+}
+
+function generateInsights(sections, answers) {
+  const insights = [];
+  const scoreBySection = sections.map((sec, si) => {
+    const correct = sec.questions.filter((q, qi) => {
+      const ans = answers[si][qi];
+      if (sec.type === 'multiselect') {
+        const ansSet = new Set(ans);
+        const corrSet = new Set(q.correct);
+        return ansSet.size === corrSet.size && [...corrSet].every(c => ansSet.has(c));
+      } else {
+        return ans === q.correct;
+      }
+    }).length;
+    return { section: sec.title, icon: sec.icon, score: (correct / sec.questions.length) * 100 };
+  });
+
+  scoreBySection.sort((a, b) => a.score - b.score);
+  scoreBySection.slice(0, 2).forEach(item => {
+    insights.push({ level: 'high', topic: item.icon + ' ' + item.section, recommendation: 'Area de refuerzo prioritario. Revisar el material del bloque correspondiente y practicar con ejercicios adicionales antes del proximo examen.' });
+  });
+  scoreBySection.slice(2, 4).forEach(item => {
+    insights.push({ level: 'medium', topic: item.icon + ' ' + item.section, recommendation: 'Area de mejora. Se recomienda revisar los conceptos clave y reforzar con la bibliografia del curso.' });
+  });
+  scoreBySection.slice(4).forEach(item => {
+    insights.push({ level: 'low', topic: item.icon + ' ' + item.section, recommendation: 'Buen dominio de este tema. Mantener el nivel y profundizar con los casos practicos del bloque.' });
+  });
+  return insights;
+}
+
+function buildDetailedFeedbackHTML() {
+  let html = '<div style="margin-top:40px;border-top:3px solid #007AFF;padding-top:30px">';
+  html += '<h2 style="font-size:20px;font-weight:700;color:#007AFF;margin-bottom:6px">Retroalimentacion Detallada por Pregunta</h2>';
+  html += '<p style="font-size:12px;color:#666;margin-bottom:24px">Para cada pregunta: tu respuesta, la respuesta correcta y la justificacion de todas las opciones.</p>';
+
+  ACTIVE_SECTIONS.forEach((sec, si) => {
+    html += '<div style="margin-bottom:28px">';
+    html += '<div style="background:#007AFF;color:#fff;padding:10px 16px;border-radius:10px;font-weight:700;font-size:14px;margin-bottom:14px">' + sec.icon + ' ' + sec.title + '</div>';
+
+    sec.questions.forEach((q, qi) => {
+      const ans = state.answers[si][qi];
+      let isCorrect = false;
+      if (sec.type === 'multiselect') {
+        const ansSet = new Set(ans);
+        const corrSet = new Set(q.correct);
+        isCorrect = ansSet.size === corrSet.size && [...corrSet].every(c => ansSet.has(c));
+      } else {
+        isCorrect = ans === q.correct;
+      }
+
+      const bc = isCorrect ? '#34C759' : '#FF3B30';
+      const bg = isCorrect ? '#F0FFF4' : '#FFF5F5';
+      html += '<div style="border:1px solid #e5e5ea;border-left:5px solid ' + bc + ';border-radius:10px;padding:14px;margin-bottom:12px;background:' + bg + ';page-break-inside:avoid">';
+      html += '<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">';
+      html += '<span style="background:#007AFF;color:#fff;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:bold;flex-shrink:0">' + (qi+1) + '</span>';
+      html += '<span style="font-weight:700;font-size:12px;color:' + (isCorrect?'#1A7A34':'#C0392B') + '">' + (isCorrect?'CORRECTA':'INCORRECTA') + '</span>';
+      html += '</div>';
+
+      if (sec.type === 'dragdrop') {
+        html += '<p style="font-size:12px;color:#333;margin-bottom:10px;line-height:1.6"><strong>Enunciado:</strong> ' + q.before + '[___]' + q.after + '</p>';
+      } else {
+        html += '<p style="font-size:12px;color:#333;margin-bottom:10px;line-height:1.6;font-weight:600">' + q.text + '</p>';
+      }
+
+      html += '<div style="margin-bottom:10px">';
+      if (sec.type === 'multiple') {
+        q.opts.forEach((opt, oi) => {
+          const isMine = ans === oi, isRight = oi === q.correct;
+          let ob='#f5f5f5',obb='#ddd',olc='#888',ol='';
+          if(isMine&&isRight){ob='#E8F8EE';obb='#34C759';olc='#1A7A34';ol='Tu respuesta — CORRECTA';}
+          else if(isMine&&!isRight){ob='#FFF0EE';obb='#FF3B30';olc='#C0392B';ol='Tu respuesta — INCORRECTA';}
+          else if(!isMine&&isRight){ob='#FFF5E6';obb='#FF9500';olc='#c07000';ol='Respuesta correcta (no seleccionada)';}
+          html += '<div style="background:'+ob+';border:1px solid '+obb+';border-radius:6px;padding:7px 10px;margin-bottom:5px">';
+          if(ol) html += '<div style="font-size:10px;font-weight:700;color:'+olc+';margin-bottom:2px">'+ol+'</div>';
+          html += '<div style="font-size:11px;color:#333">'+opt+'</div></div>';
+        });
+      } else if (sec.type === 'multiselect') {
+        const cs = new Set(q.correct);
+        q.opts.forEach((opt, oi) => {
+          const isSel=(ans||[]).includes(oi), isRight=cs.has(oi);
+          let ob='#f9f9f9',obb='#e5e5ea',olc='#aaa',ol='';
+          if(isSel&&isRight){ob='#E8F8EE';obb='#34C759';olc='#1A7A34';ol='Seleccionada — CORRECTA';}
+          if(isSel&&!isRight){ob='#FFF0EE';obb='#FF3B30';olc='#C0392B';ol='Seleccionada — INCORRECTA (no debia marcarse)';}
+          if(!isSel&&isRight){ob='#FFF5E6';obb='#FF9500';olc='#c07000';ol='No seleccionada — DEBIA MARCARSE';}
+          if(!isSel&&!isRight){ol='No seleccionada — correcto omitirla';}
+          html += '<div style="background:'+ob+';border:1px solid '+obb+';border-radius:6px;padding:7px 10px;margin-bottom:5px">';
+          if(ol) html += '<div style="font-size:10px;font-weight:700;color:'+olc+';margin-bottom:2px">'+ol+'</div>';
+          html += '<div style="font-size:11px;color:#333">'+opt+'</div></div>';
+        });
+      } else if (sec.type === 'truefalse') {
+        [{val:true,lbl:'Verdadero'},{val:false,lbl:'Falso'}].forEach(ch => {
+          const isMine=ans===ch.val, isRight=q.correct===ch.val;
+          let ob='#f5f5f5',obb='#ddd',olc='#888',ol='';
+          if(isMine&&isRight){ob='#E8F8EE';obb='#34C759';olc='#1A7A34';ol='Tu respuesta — CORRECTA';}
+          else if(isMine&&!isRight){ob='#FFF0EE';obb='#FF3B30';olc='#C0392B';ol='Tu respuesta — INCORRECTA';}
+          else if(!isMine&&isRight){ob='#FFF5E6';obb='#FF9500';olc='#c07000';ol='Respuesta correcta';}
+          html += '<div style="background:'+ob+';border:1px solid '+obb+';border-radius:6px;padding:7px 10px;margin-bottom:5px">';
+          if(ol) html += '<div style="font-size:10px;font-weight:700;color:'+olc+';margin-bottom:2px">'+ol+'</div>';
+          html += '<div style="font-size:11px;color:#333">'+ch.lbl+'</div></div>';
+        });
+      } else if (sec.type === 'dragdrop') {
+        const sa=ans||'(sin respuesta)', ok=ans===q.correct;
+        html += '<div style="background:'+(ok?'#E8F8EE':'#FFF0EE')+';border:1px solid '+(ok?'#34C759':'#FF3B30')+';border-radius:6px;padding:7px 10px;margin-bottom:5px">';
+        html += '<div style="font-size:10px;font-weight:700;color:'+(ok?'#1A7A34':'#C0392B')+';margin-bottom:2px">'+(ok?'Tu respuesta — CORRECTA':'Tu respuesta — INCORRECTA')+'</div>';
+        html += '<div style="font-size:11px;color:#333">Respondiste: <strong>'+sa+'</strong></div></div>';
+        if(!ok){
+          html += '<div style="background:#FFF5E6;border:1px solid #FF9500;border-radius:6px;padding:7px 10px;margin-bottom:5px">';
+          html += '<div style="font-size:10px;font-weight:700;color:#c07000;margin-bottom:2px">Respuesta correcta</div>';
+          html += '<div style="font-size:11px;color:#333"><strong>'+q.correct+'</strong></div></div>';
+        }
+      }
+      html += '</div>';
+      html += '<div style="background:#F0F4FF;border-left:4px solid #007AFF;border-radius:0 8px 8px 0;padding:10px 12px;font-size:11px;color:#333;line-height:1.7">';
+      html += '<strong style="color:#007AFF">Retroalimentacion:</strong> ' + q.just;
+      html += '</div>';
+      html += '</div>';
+    });
+    html += '</div>';
+  });
+  html += '</div>';
+  return html;
+}
+
+function downloadPDF() {
+  const correctBySection = ACTIVE_SECTIONS.map((sec, si) => {
+    const c = sec.questions.filter((q, qi) => {
+      const ans = state.answers[si][qi];
+      if (sec.type === 'multiselect') {
+        const ansSet = new Set(ans); const corrSet = new Set(q.correct);
+        return ansSet.size === corrSet.size && [...corrSet].every(c => ansSet.has(c));
+      } else { return ans === q.correct; }
+    }).length;
+    return Math.round((c / sec.questions.length) * 100);
+  });
+
+  const scoreNum = document.getElementById('score-num').textContent;
+  const scoreLabel = document.getElementById('score-label').textContent;
+  const insightsData = generateInsights(ACTIVE_SECTIONS, state.answers);
+
+  let html = '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Retroalimentacion Examen Final SIS II</title>';
+  html += '<style>*{box-sizing:border-box}body{font-family:Arial,sans-serif;padding:24px;background:#f5f5f5;color:#333;margin:0}';
+  html += '.w{max-width:920px;margin:0 auto;background:#fff;border-radius:12px;padding:28px;box-shadow:0 2px 10px rgba(0,0,0,.1)}';
+  html += '.hd{text-align:center;margin-bottom:24px;border-bottom:3px solid #007AFF;padding-bottom:18px}';
+  html += '.hd h1{margin:0 0 6px;color:#1a1a1a;font-size:24px}.hd .sub{color:#007AFF;font-size:15px;font-weight:700}.hd .auth{color:#666;font-size:12px;margin-top:4px}';
+  html += '.ig{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}';
+  html += '.ib{padding:11px 14px;background:#f9f9fb;border-radius:8px;border-left:3px solid #007AFF}';
+  html += '.ib b{color:#007AFF;display:block;font-size:10px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}';
+  html += '.ib span{font-size:13px;font-weight:600;color:#1a1a1a}';
+  html += '.sc{text-align:center;margin:22px 0;padding:22px;background:linear-gradient(135deg,#007AFF,#005ACC);border-radius:14px;color:#fff}';
+  html += '.sn{font-size:50px;font-weight:900;margin:6px 0;line-height:1}.sl{font-size:14px;font-weight:600;opacity:.9}';
+  html += '.st{font-size:16px;font-weight:700;color:#333;margin:22px 0 10px;padding-bottom:5px;border-bottom:2px solid #E5E5EA}';
+  html += '.cb{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin:14px 0}';
+  html += '.bi{display:flex;flex-direction:column;align-items:center}';
+  html += '.ba{width:100%;height:90px;background:#E5E5EA;border-radius:5px 5px 0 0;position:relative}';
+  html += '.bf{background:linear-gradient(180deg,#007AFF,#004D99);width:100%;border-radius:5px 5px 0 0;position:absolute;bottom:0;left:0}';
+  html += '.bp{position:absolute;bottom:5px;width:100%;text-align:center;color:#1a1a1a;font-weight:700;font-size:10px}';
+  html += '.bl{font-size:9px;margin-top:5px;text-align:center;line-height:1.3;color:#333}';
+  html += '.ig2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}';
+  html += '.ins{padding:10px;border-left:4px solid;border-radius:5px}';
+  html += '.ins.high{border-color:#FF3B30;background:#FFF0EE}.ins.medium{border-color:#FF9500;background:#FFF5E6}.ins.low{border-color:#34C759;background:#E8F8EE}';
+  html += '.it{font-weight:700;font-size:11px;margin-bottom:3px}';
+  html += '.ins.high .it{color:#C0392B}.ins.medium .it{color:#C67000}.ins.low .it{color:#1A7A34}';
+  html += '.ix{font-size:10px;line-height:1.4}';
+  html += '.ins.high .ix{color:#6D2826}.ins.medium .ix{color:#6B3F00}.ins.low .ix{color:#0D5722}';
+  html += '.ft{text-align:center;margin-top:24px;padding-top:16px;border-top:1px solid #E5E5EA;font-size:11px;color:#888}';
+  html += '@media print{body{background:#fff;padding:8px}.w{box-shadow:none;padding:16px}}</style>';
+  html += '</head><body onload="setTimeout(function(){window.print();},800);"><div class="w">';
+  html += '<div class="hd"><h1>Retroalimentacion &mdash; Examen Final</h1><div class="sub">Sistemas de Informacion II &middot; UPDS 2026</div><div class="auth">M.Sc. Jimmy Nataniel Requena Llorentty</div></div>';
+  html += '<div class="ig"><div class="ib"><b>Estudiante</b><span>'+state.student.nombre+'</span></div>';
+  html += '<div class="ib"><b>Codigo</b><span>'+state.student.codigo+'</span></div>';
+  html += '<div class="ib"><b>Correo</b><span>'+state.student.email+'</span></div>';
+  html += '<div class="ib"><b>Fecha</b><span>'+new Date().toLocaleString('es-BO',{dateStyle:'long',timeStyle:'short'})+'</span></div></div>';
+  const gradeNum = (parseInt(scoreNum) / 30 * 20).toFixed(2);
+  html += '<div class="sc"><div class="sl">Resultado Final</div><div class="sn">'+gradeNum+' / 20 pts</div><div class="sl" style="font-size:13px;margin-top:4px">'+scoreNum+' de 30 preguntas correctas</div><div class="sl" style="font-size:15px;margin-top:5px">'+scoreLabel+'</div></div>';
+  html += '<div class="st">Desempeno por Seccion</div><div class="cb">';
+  correctBySection.forEach((pct, i) => {
+    const h = Math.max(pct, 3);
+    html += '<div class="bi"><div class="ba"><div class="bf" style="height:'+h+'%"></div><span class="bp">'+pct+'%</span></div>';
+    html += '<div class="bl">'+ACTIVE_SECTIONS[i].icon+'<br>'+ACTIVE_SECTIONS[i].title.split(' ').slice(0,2).join(' ')+'</div></div>';
+  });
+  html += '</div>';
+  html += '<div class="st">Analisis de Resultados</div><div class="ig2">';
+  insightsData.forEach(ins => {
+    html += '<div class="ins '+ins.level+'"><div class="it">'+ins.topic+'</div><div class="ix">'+ins.recommendation+'</div></div>';
+  });
+  html += '</div>';
+  html += buildDetailedFeedbackHTML();
+  html += '<div class="ft"><p>Documento generado automaticamente al entregar la evaluacion.</p>';
+  html += '<p>M.Sc. Jimmy Nataniel Requena Llorentty &mdash; Sistemas de Informacion II &mdash; UPDS 2026</p></div>';
+  html += '</div></body></html>';
+
+  const blob = new Blob([html], {type:'text/html;charset=utf-8'});
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'Retroalimentacion-ExamenFinal-' + state.student.codigo + '.html';
+  link.click();
+}
+</script>
+
+</body>
+</html>
